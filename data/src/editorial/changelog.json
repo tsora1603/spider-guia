@@ -1,18 +1,23 @@
 [
   {
+    "date": "04/12/2026",
+    "title": "Site reorganizado",
+    "body": "A Hoje mostra a próxima leitura, o que vem em seguida e uma grade para marcar várias edições de uma vez. A Checklist agrupa as leituras pelas fases da história, e a antiga Jornada virou o “Sobre esta fase” de cada uma. A Ajuda ganhou uma busca única, as Configurações passam a valer na hora e “Onde ler” abre direto nos destinos que têm a edição."
+  },
+  {
     "date": "08/10/2026",
     "title": "Revisão dos critérios de confirmação dos Extras (100/0 e 60/40)",
     "body": "Posição exige fonte para o ponto exato. Peso admite até 40% de dedução lógica apoiada em pelo menos 60% de base factual. Status foram reavaliados caso a caso, com justificativas específicas e novas fontes primárias para exemplos representativos; divergências e lacunas permanecem Parciais."
   },
   {
     "date": "07/10/2026",
-    "title": "Spoilers declarativos e nível global",
-    "body": "O runtime deixa de detectar spoilers por regex, frases literais e auditoria de DOM. Campos já explicitamente protegidos passam a carregar spoiler forte no próprio dado; as demais ocorrências heurísticas são exportadas como sugestões pendentes de revisão. O controle global usa Nenhum, Leve ou Tudo."
+    "title": "Spoilers marcados trecho a trecho",
+    "body": "Cada trecho que revela a história agora vem marcado no próprio texto do guia, como leve ou forte, em vez de ser adivinhado automaticamente. Em Configurações você escolhe ver Nenhum, Leve ou Tudo, e ainda pode revelar um trecho com um toque."
   },
   {
     "date": "07/10/2026",
-    "title": "Modelo editorial legado consolidado",
-    "body": "DATA.extras e DATA.leituras foram removidos do runtime. editorial.extras passa a ser a fonte única dos cards e detalhes; IDs, readingOrder e progresso permanecem inalterados. A consolidação separa o card da Saga do Clone do roteiro completo e registra explicitamente as divergências cronológicas do Annual #5 e do Annual #20 sem reordenar o catálogo."
+    "title": "Leituras Extras com uma fonte só",
+    "body": "Os cards e as fichas das leituras Extras passam a vir da mesma fonte de dados, sem mudar a ordem nem o progresso de ninguém. O card da Saga do Clone ficou separado do roteiro completo, e as diferenças de cronologia do Annual #5 e do Annual #20 estão registradas, sem reordenar a lista."
   },
   {
     "date": "06/10/2026",
@@ -38,13 +43,13 @@
     "body": "Checklist consolidada em 1.301 itens: 1.000 da linha histórica e 301 leituras fora da linha. Os Annuals mantêm peso individual."
   },
   {
-    "date": "30/09/2026",
-    "title": "Linha histórica chega ao #1000",
-    "body": "A edição #1000 permanece o fechamento da numeração histórica desta versão do guia."
-  },
-  {
     "date": "04–06/10/2026",
     "title": "Leituras fora da linha ampliadas",
     "body": "Annuals e materiais intercalados foram incorporados sem criar números históricos artificiais e sem substituir links editoriais já curados."
+  },
+  {
+    "date": "30/09/2026",
+    "title": "Linha histórica chega ao #1000",
+    "body": "A edição #1000 permanece o fechamento da numeração histórica desta versão do guia."
   }
 ]

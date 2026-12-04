@@ -51,14 +51,14 @@ Mortes, ressurreições, identidades reveladas, mudanças de identidade e desfec
 | `npm run data:build && npm run data:check` | Alterações nos dados                                  |
 | `npm run data:generated:check`             | Confere se os arquivos gerados correspondem às fontes |
 | `npm run links:check`                      | Cadastro de links                                     |
-| `npm run ci`                               | Validações completas e build                          |
+| `npm run test:unit`                        | Regras de plano, Modo Foco, rotas, sync e reset       |
+| `npm run ci`                               | Todas as validações acima, testes de unidade e build  |
 | `npm run test:e2e`                         | Fluxos no navegador; requer Chromium                  |
 | `npm run build && npm run test:pages`      | Build na subpasta do Pages                            |
-| `npm run test:unit`                        | Regras de plano, Modo Foco, rotas, sync e reset       |
 
 `build:bundle` é uma etapa interna do CI: pressupõe dados gerados e tipos já validados. Para uso local, prefira `npm run build`.
 
-Instale o navegador de testes com `npx playwright install chromium`.
+Instale o navegador de testes com `npx playwright install chromium`. Onde fica cada tipo de teste, e como uma tela nova entra no teste de largura, está em [Arquitetura](ARQUITETURA.md#testes).
 
 ## Publicar ou reverter
 
