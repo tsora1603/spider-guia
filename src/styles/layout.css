@@ -390,9 +390,6 @@ main:not([data-tab='Hoje']) {
   .sync-status {
     order: 3;
   }
-  .side > .spoiler-level-control {
-    display: none;
-  }
   .side {
     flex-wrap: nowrap;
     gap: 10px;

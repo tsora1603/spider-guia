@@ -147,7 +147,8 @@ test('Etapa 6 · plano vale na hora, pode ser desfeito e a prévia acompanha', a
 
   await page.getByRole('group', { name: 'Nível de spoilers' }).getByRole('radio', { name: 'Tudo' }).check();
   await expect(preview).toContainText('todos os spoilers');
-  await expect(page.locator('.side select')).toHaveValue('tudo');
+  await expect(page.locator('.side select')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('aranha-spoiler-level-v1'))).toContain('tudo');
   await page.getByRole('checkbox', { name: /Modo foco/ }).check();
   await expect(preview.locator('.settings-preview-focus')).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('aranha-progress-v1') || '{}'))).toMatchObject({ 2: 'Sim', 3: 'Pulei' });

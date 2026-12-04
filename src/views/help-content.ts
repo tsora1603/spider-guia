@@ -34,7 +34,7 @@ export const HELP_QUESTIONS: readonly HelpQuestion[] = [
   {
     id: 'spoilers',
     title: 'Como escondo ou mostro spoilers?',
-    body: 'Escolha o nível em Configurações ou na barra lateral: Nenhum, Leve ou Tudo. Um texto escondido pode ser revelado individualmente com um toque.'
+    body: 'Escolha o nível em Configurações: Nenhum, Leve ou Tudo. Um texto escondido pode ser revelado individualmente com um toque.'
   },
   {
     id: 'modo-foco',

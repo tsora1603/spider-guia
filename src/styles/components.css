@@ -462,44 +462,6 @@ input.s {
 .spoiler > span {
   visibility: hidden;
 }
-.spoiler-level-control {
-  display: grid;
-  gap: 5px;
-  font:
-    700 0.6875rem/1.2 Inter,
-    system-ui,
-    sans-serif;
-  color: var(--mu);
-}
-.spoiler-level-control select {
-  background: var(--surface-control);
-  color: var(--fg);
-  font:
-    600 0.8125rem Inter,
-    system-ui,
-    sans-serif;
-  appearance: none;
-  -webkit-appearance: none;
-}
-@media (max-width: 899px) {
-  .spoiler-level-control {
-    margin-left: auto;
-  }
-  .spoiler-level-control > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-  .spoiler-level-control select {
-    max-width: 110px;
-  }
-}
 .skip-link {
   position: fixed;
   z-index: 1000;
@@ -658,13 +620,6 @@ input.s {
     padding: 18px;
     grid-template-columns: auto minmax(0, 1fr);
   }
-}
-.spoiler-level-control select:hover {
-  border-color: var(--border-emphasis);
-}
-.spoiler-level-control select:focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 2px;
 }
 :is(.links-list, .source-site-list, .content-list) .disclosure-item:focus-within {
   border-color: var(--border-emphasis);

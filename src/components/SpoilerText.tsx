@@ -65,24 +65,3 @@ export function SpoilerText({
     </Tag>
   );
 }
-
-export function SpoilerLevelControl({ id = 'spoiler-level' }: { id?: string } = {}) {
-  const level = useSpoilerLevel();
-  return (
-    <label class="spoiler-level-control" for={id}>
-      <span>Nível de spoilers</span>
-      <select
-        aria-label="Nível de spoilers"
-        id={id}
-        value={level}
-        onChange={(event) =>
-          spoilerPreferences.set(event.currentTarget.value as 'nenhum' | 'leve' | 'tudo')
-        }
-      >
-        <option value="nenhum">Nenhum</option>
-        <option value="leve">Leve</option>
-        <option value="tudo">Tudo</option>
-      </select>
-    </label>
-  );
-}

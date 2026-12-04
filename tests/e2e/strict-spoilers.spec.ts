@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/config.js', (route) =>
@@ -24,6 +24,18 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+/** O nível de spoilers fica só em Configurações; volta para a tela anterior depois de trocar. */
+async function setSpoilerLevel(page: Page, label: 'Nenhum' | 'Leve' | 'Tudo') {
+  const back = page.url();
+  await page
+    .getByRole('navigation', { name: 'Navegação principal' })
+    .getByRole('button', { name: 'Configurações', exact: true })
+    .click();
+  await page.getByRole('group', { name: 'Nível de spoilers' }).getByRole('radio', { name: label }).check();
+  await page.goBack();
+  await expect(page).toHaveURL(back);
+}
+
 for (const [index, title] of [
   [5, 'A morte de Gwen Stacy'],
   [6, 'Harry Osborn vira Duende Verde']
@@ -37,22 +49,18 @@ for (const [index, title] of [
     const hidden = heading.getByRole('button', { name: 'Revelar spoiler forte' });
     await expect(hidden).toBeVisible();
     await expect(heading.getByText(title, { exact: true })).toBeHidden();
-    await expect(page.locator('#spoiler-level')).toHaveValue('nenhum');
     expect(await card.ariaSnapshot()).not.toContain(title);
-    await page.locator('#spoiler-level').selectOption('leve');
+    await setSpoilerLevel(page, 'Leve');
     await expect(hidden).toBeVisible();
     await expect(heading.getByText(title, { exact: true })).toBeHidden();
     await hidden.focus();
     await page.keyboard.press('Enter');
     await expect(heading.getByText(title, { exact: true })).toBeVisible();
-    await page.locator('#spoiler-level').selectOption('nenhum');
+    await setSpoilerLevel(page, 'Nenhum');
     await expect(hidden).toBeVisible();
-    await hidden.click();
-    await page.locator('#spoiler-level').selectOption('leve');
-    await expect(hidden).toBeVisible();
-    await page.locator('#spoiler-level').selectOption('tudo');
+    await setSpoilerLevel(page, 'Tudo');
     await expect(heading.getByText(title, { exact: true })).toBeVisible();
-    await page.locator('#spoiler-level').selectOption('nenhum');
+    await setSpoilerLevel(page, 'Nenhum');
     await page.reload();
     await expect(heading.getByText(title, { exact: true })).toBeHidden();
   });

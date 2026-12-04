@@ -302,7 +302,18 @@ test.describe('SPIDER·GUIA — fluxos críticos', () => {
     await expect(hiddenStrong.first()).toBeVisible();
     expect(await hiddenStrong.count()).toBeGreaterThan(0);
 
-    await page.locator('#spoiler-level').selectOption('tudo');
+    // O nível fica só em Configurações e vale para o guia inteiro.
+    await page
+      .getByRole('navigation', { name: 'Navegação principal' })
+      .getByRole('button', { name: 'Configurações', exact: true })
+      .click();
+    await page.getByRole('group', { name: 'Nível de spoilers' }).getByRole('radio', { name: 'Tudo' }).check();
+    await page.goBack();
+    await expect(page).toHaveURL(/#explorar\/extras$/);
+    const details = firstExtra.locator('details.row-details');
+    if (!(await details.evaluate((node) => (node as HTMLDetailsElement).open)))
+      await firstExtra.locator('summary').click();
+    await expect(details).toHaveAttribute('open', '');
     await expect(firstExtra.locator('[data-spoiler-level="forte"]')).toHaveCount(0);
     await expect
       .poll(() => page.evaluate(() => localStorage.getItem('aranha-spoiler-level-v1')))
