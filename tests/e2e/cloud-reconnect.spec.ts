@@ -180,23 +180,28 @@ test('outra aba aberta recarrega após concessão, sem herdá-la enquanto antiga
     .locator('#cloud-reconnect-dialog')
     .getByRole('button', { name: 'Decidir depois' })
     .click();
+  // A aba antiga recarrega sozinha ao receber a concessão; registra quantos envios
+  // ela fez durante toda a vida do documento antigo, antes de ser descartada.
+  await second.evaluate(() =>
+    addEventListener('pagehide', () =>
+      sessionStorage.setItem('e2e-old-tab-pushes', String((window as any).__pushes ?? 0))
+    )
+  );
+  const secondReloaded = second.waitForEvent('load');
   await page
     .locator('#cloud-reconnect-dialog')
     .getByRole('button', { name: 'Restaurar progresso da nuvem' })
     .click();
   await expect(page.locator('#cloud-reconnect-dialog')).toBeHidden();
-  await expect
-    .poll(() =>
-      second.evaluate(
-        () => JSON.parse(localStorage.getItem('aranha-local-reset-guard-v1') || '{}').decision
-      )
+  await secondReloaded;
+  expect(
+    await second.evaluate(
+      () => JSON.parse(localStorage.getItem('aranha-local-reset-guard-v1') || '{}').decision
     )
-    .toBe('restored');
-  await expect(second.locator('#cloud-reconnect-dialog')).toBeHidden();
+  ).toBe('restored');
   // Aba antiga não recebe permissão de sincronização automaticamente.
-  expect(await second.evaluate(() => (window as any).__pushes)).toBe(0);
+  expect(await second.evaluate(() => sessionStorage.getItem('e2e-old-tab-pushes'))).toBe('0');
   // Ao recarregar, a aba já nasce sob a autorização compartilhada validada.
-  await second.reload();
   await expect(second.locator('#cloud-reconnect-dialog')).toBeHidden();
-  expect(await second.evaluate(() => (window as any).__deletes)).toBe(0);
+  await expect.poll(() => second.evaluate(() => (window as any).__deletes)).toBe(0);
 });
