@@ -20,6 +20,7 @@ import { summarizeReadingPlan } from './home-model';
 import { readThroughSelection } from '../progress/read-through';
 import { isSyncBlocked, mayUseCloud } from '../reset/reset-guard';
 import { appState } from '../state/app-state';
+import { PageHeader } from '../components/PageHeader';
 
 function HomeSyncStatus() {
   useUiRevision('session');
@@ -115,18 +116,15 @@ export function HomeView() {
   };
 
   return <div class="reading-home">
-    <header class="home-heading">
-      <div>
-        <div class="home-eyebrow">SPIDER·GUIA / HOJE</div>
-        <h2>Seu espaço de leitura</h2>
-        <p class="mu sm">Continue de onde parou ou registre o que já leu.</p>
-        <button type="button" class="home-plan-link" onClick={event => router.navigate('#configuracoes', event.currentTarget)}>Plano: <strong>{label}</strong> · Alterar nas Configurações <span aria-hidden="true">→</span></button>
-      </div>
-      <div class="home-search-wrap">
+    <PageHeader
+      title="Hoje"
+      description="Seu espaço de leitura: continue de onde parou ou registre o que já leu."
+      meta={<button type="button" class="plan-link" onClick={event => router.navigate('#configuracoes', event.currentTarget)}>Plano: <strong>{label}</strong> · Alterar nas Configurações <span aria-hidden="true">→</span></button>}
+      aside={<div class="home-search-wrap">
         <label class="sr-only" for="home-search">Buscar edição, série ou arco</label>
         <input id="home-search" class="s home-search" data-shortcut-search aria-label="Buscar edição, série ou arco" placeholder="Buscar edição, série ou arco (Enter)" value={search} onInput={event => setSearch(event.currentTarget.value)} onKeyDown={event => { if (event.key === 'Enter' && search.trim()) router.navigate(`#checklist?q=${encodeURIComponent(search.trim())}`, event.currentTarget); }} />
-      </div>
-    </header>
+      </div>}
+    />
 
     <div class="home-workspace">
       <div class="home-workspace-actions">

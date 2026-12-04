@@ -16,6 +16,7 @@ import { BulkProgressDialog } from '../components/BulkProgressDialog';
 import { KeyboardShortcuts } from '../components/KeyboardShortcuts';
 import { ScreenState, ViewErrorBoundary } from '../components/ScreenState';
 import { ProgressBarVisual } from '../design/ProgressVisuals';
+import { PageHeader } from '../components/PageHeader';
 
 const HomeView = lazy(() => import('./HomeView').then(module => ({ default: module.HomeView })));
 const ReadingView = lazy(async () => {
@@ -62,9 +63,10 @@ function Header() {
   return <header class="side"><div class="brand"><h1>SPIDER<span>·</span>GUIA</h1><small>Leitura do #1 ao #{HISTORICAL_MAX}</small></div><nav id="nav" aria-label="Navegação principal">{NAV_ITEMS.map(item => <button key={item.key} type="button" aria-label={item.key} class={item.key === appState.activeTab ? 'on' : ''} aria-current={item.key === appState.activeTab ? 'page' : undefined} onClick={event => router.navigate(item.hash, event.currentTarget)}><i><Icon name={item.icon} /></i><span class={item.mobileLabel ? 'nav-label-long' : undefined}>{item.key}</span>{item.mobileLabel ? <span class="nav-label-short" aria-hidden="true">{item.mobileLabel}</span> : null}</button>)}</nav><SidebarProgress /><SpoilerLevelControl /><div class="acct"><small>{appState.currentUser?.email || ''}</small><span class="sync-status" data-state={syncState} role="status" aria-live="polite">{labels[syncState] || labels.saved}</span>{resetPhase() !== 'preparing' && supabaseClient ? <button onClick={toggleAuth}>{appState.currentUser ? 'Sair' : 'Entrar'}</button> : null}</div></header>;
 }
 
-function PageHeader() {
+function ActivePageHeader() {
   const header = PAGE_HEADERS[appState.activeTab];
-  return header ? <div class="ph"><h2>{header[0]}</h2><p class="sm">{header[1]}</p></div> : null;
+  // A Hoje monta o próprio cabeçalho com o mesmo componente, pois inclui plano e busca.
+  return header ? <PageHeader title={header[0]} description={header[1]} /> : null;
 }
 
 function ActiveView() {
@@ -91,7 +93,7 @@ export function App() {
   useUiRevision('route');
   const preferences = useReadingPreferences();
   return <>
-    <div class="shell"><Header /><main id="app" tabIndex={-1} data-tab={appState.activeTab}><PageHeader /><ActiveView /></main></div>
+    <div class="shell"><Header /><main id="app" tabIndex={-1} data-tab={appState.activeTab}><ActivePageHeader /><ActiveView /></main></div>
     <CloudReconnectDialog />
     <BulkProgressDialog />
     <KeyboardShortcuts />

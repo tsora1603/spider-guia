@@ -54,5 +54,5 @@ export function JourneyView() {
     return () => cancelAnimationFrame(frame);
   }, [targetIndex, targetMilestone]);
   if (!journeyPhases.length) return <ScreenState kind="empty" title="Jornada sem fases" message="Nenhuma fase editorial foi carregada no catálogo atual." />;
-  return <><div class="list-callout sm mu">Cada fase da linha principal traz os marcos que valem a leitura, com seu progresso. Toque numa fase para abrir.</div><div class="journey-list disclosure-list ui-list">{journeyPhases.map((phase: any, index: number) => <JourneyPhase key={phase.name} phase={phase} index={index} open={openPhases.has(index)} targetMilestone={targetMilestone} onToggle={() => setOpenPhases(current => { const next = new Set(current); next.has(index) ? next.delete(index) : next.add(index); return next; })} />)}</div></>;
+  return <><p class="section-intro">Cada fase da linha principal traz os marcos que valem a leitura e o seu progresso. Abra uma fase para ver os marcos.</p><div class="journey-list disclosure-list ui-list">{journeyPhases.map((phase: any, index: number) => <JourneyPhase key={phase.name} phase={phase} index={index} open={openPhases.has(index)} targetMilestone={targetMilestone} onToggle={() => setOpenPhases(current => { const next = new Set(current); next.has(index) ? next.delete(index) : next.add(index); return next; })} />)}</div></>;
 }

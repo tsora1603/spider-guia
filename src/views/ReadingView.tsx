@@ -87,10 +87,10 @@ export function ExtrasView() {
   }
   return (
     <>
-      <div class="list-callout sm mu">
-        Leituras fora da numeração histórica, integradas à mesma Checklist. Por padrão mostramos
-        primeiro <b>Essenciais</b> e <b>Contexto</b>; use o filtro para explorar outras categorias.
-      </div>
+      <p class="section-intro">
+        Leituras fora da numeração histórica, integradas à mesma Checklist. Por padrão aparecem{' '}
+        <b>Essenciais</b> e <b>Contexto</b>; use o filtro para ver outras categorias.
+      </p>
       <FilterDropdown
         label="Filtrar leituras extras por categoria"
         options={EXTRA_FILTERS}

@@ -252,13 +252,10 @@ export function ExploreView() {
         <ListSearch
           id="explore-global-search"
           label="Buscar em todo o guia"
-          placeholder="Buscar em todo o guia"
+          placeholder="Buscar edições, arcos, extras, marcos e links"
           value={query}
           onChange={onQueryChange}
         />
-        <p class="mu sm">
-          Edições, fases, arcos, extras, marcos e links editoriais disponíveis em uma única busca.
-        </p>
       </div>
       {query.trim() ? (
         <GlobalSearch query={query} />

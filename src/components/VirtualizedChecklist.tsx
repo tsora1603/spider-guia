@@ -300,28 +300,27 @@ export function VirtualizedChecklist() {
   return <>
     {replacementIds ? <div class="list-callout sm" role="status">Esta HQ foi substituída na Checklist pelos volumes Panini: {replacementIds.map(id => `${itemsById[id].series} ${itemsById[id].issue}`).join('; ')}. Leia e marque o volume completo.</div> : null}
 
-    <div class={`checklist-focus-control ${design.focusMode ? 'is-active' : ''}`}>
-      <div class="checklist-focus-copy"><span class="lbl">Leitura sem distrações</span><strong>Modo Foco</strong><span class="sm mu">Uma edição por vez, seguindo a ordem de Sua próxima leitura.</span></div>
-      <button type="button" class={`btn focus-mode-button ${design.focusMode ? 'g' : ''}`} data-focus-toggle aria-pressed={design.focusMode} onClick={() => designPreferences.set({ focusMode: !design.focusMode })}>
-        <Icon name={design.focusMode ? 'check' : 'book'} /> {design.focusMode ? 'Ativo · Desativar' : 'Ativar Modo Foco'}
-      </button>
-    </div>
-    <div class="checklist-sequence-heading">
-      <div><span class="lbl">Sequência de leitura</span><strong>Plano: {readingDepthName(preferences)}</strong><p class="mu sm">Abra uma série para ver as edições. Anuais e outras leituras mantêm sua posição na sequência.</p>
+    <section class={`checklist-overview${design.focusMode ? ' is-focus' : ''}`} aria-label="Plano e Modo Foco">
+      <div class="checklist-sequence-heading">
+        <span class="lbl">Sequência de leitura</span>
+        <p class="checklist-plan-line"><strong>Plano: {readingDepthName(preferences)}</strong><button class="plan-link" type="button" onClick={event => router.navigate('#configuracoes', event.currentTarget)}>Alterar plano <span aria-hidden="true">→</span></button></p>
         {nextReading ? <p class="checklist-next-hint sm"><b>Próxima:</b> {nextReading.series} {nextReading.issue}</p> : <p class="checklist-next-hint sm">{plan.length ? 'Nenhuma leitura pendente neste plano.' : 'O plano atual não contém leituras.'}</p>}
       </div>
-      <div class="checklist-sequence-actions">
+      <div class="checklist-overview-actions">
         {nextReading ? <button class="btn" type="button" onClick={event => router.navigate(`#checklist/hq/${nextReading.id}`, event.currentTarget)}>Ir à próxima</button> : null}
-        <button class="btn g" type="button" onClick={event => router.navigate('#configuracoes', event.currentTarget)}>Alterar plano</button>
+        <button type="button" class="btn g focus-mode-button" data-focus-toggle aria-pressed={design.focusMode} aria-describedby="focus-mode-description" onClick={() => designPreferences.set({ focusMode: !design.focusMode })}>
+          <Icon name={design.focusMode ? 'check' : 'book'} /> {design.focusMode ? 'Desativar Modo Foco' : 'Ativar Modo Foco'}
+        </button>
+        <span id="focus-mode-description" class="sr-only">Mostra uma edição por vez, na ordem do plano.</span>
       </div>
-    </div>
+    </section>
     {outsidePlanItem ? <p class="checklist-plan-exception sm" role="status">Esta HQ foi aberta por link direto e não pertence ao plano ativo. As demais leituras seguem seu plano.</p> : null}
-    <ListSearch label="Buscar na Checklist" placeholder="Buscar série, edição ou arco" value={query} onChange={changeQuery} />
     <div class="checklist-toolbar ui-toolbar">
+      <ListSearch label="Buscar na Checklist" placeholder="Buscar série, edição ou arco" value={query} onChange={changeQuery} />
       <FilterDropdown label="Filtrar Checklist por status ou peso" options={FILTERS} value={filter} onChange={changeFilter} />
       <button class="btn g bulk-open-button" type="button" onClick={event => bulkProgressUi.open({ origin: event.currentTarget })}>Ações em lote <kbd>B</kbd></button>
     </div>
-    <p class="mu sm ui-list-count">{visibleItems.length} {visibleItems.length === 1 ? 'leitura' : 'leituras'} na sequência · {planSummary.pending} pendentes no plano · {planSummary.read} lidas · {planSummary.skipped} puladas</p>
+    <p class="mu sm ui-list-count">{visibleItems.length} {visibleItems.length === 1 ? 'leitura' : 'leituras'} na sequência · {planSummary.pending} pendentes no plano · {planSummary.read} lidas · {planSummary.skipped} puladas. Anuais e outras leituras aparecem na posição em que devem ser lidas.</p>
     {!visibleItems.length ? (
       <ScreenState kind="empty" title="Nenhuma leitura encontrada" message="A busca ou o filtro atual não corresponde a nenhuma leitura do plano ativo." actionLabel="Limpar busca e filtros" onAction={clearSearch} />
     ) : design.focusMode ? (
