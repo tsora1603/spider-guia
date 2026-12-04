@@ -14,21 +14,45 @@ async function openIssue(page: import('@playwright/test').Page, id: number) {
 }
 
 test.describe('Etapa 3 — Links contextuais da leitura', () => {
-  test('título da série abre o card exato, recebe foco e oferece retorno', async ({ page }) => {
+  test('“Onde ler” mostra só o destino da edição, o trecho e o retorno', async ({ page }) => {
     const row = await openIssue(page, 2);
     await expect(row).not.toContainText('Onde encontrar no Brasil');
     await expect(row.locator('.reading-links-cta')).toHaveCount(0);
     const cta = page.locator('.ck-detail').getByRole('button', { name: 'Onde ler esta edição' });
     await expect(cta).toBeVisible();
     await cta.click();
-    await expect(page).toHaveURL(/#explorar\/links\?link=spider-man-1963/);
-    const target = page.locator('.links-list .link-card.is-targeted');
-    await expect(target).toHaveCount(1);
-    await expect(target).toBeFocused();
-    await expect(target).toContainText('The Amazing Spider-Man (1963)');
+    await expect(page).toHaveURL(/#explorar\/links\?hq=2&from=/);
+    await expect(page.getByRole('button', { name: 'Links', pressed: true })).toBeVisible();
+    const header = page.locator('.links-reading');
+    await expect(header.getByRole('heading', { name: 'The Amazing Spider-Man (1963) #1' })).toBeVisible();
+    await expect(header).toContainText('Procure por The Amazing Spider-Man (1963) #1');
+    const cards = page.locator('.links-list .link-card');
+    await expect(cards).toHaveCount(1);
+    await expect(cards.first()).toBeFocused();
+    const match = cards.first().locator('.link-destination.is-match');
+    await expect(match).toHaveCount(1);
+    await expect(match).toContainText('Tem esta edição');
+    await expect(match).toContainText('The Amazing Spider-Man (1963) #1–441');
     await page.getByRole('button', { name: 'Voltar à leitura' }).click();
     await expect(page).toHaveURL(/#checklist\/hq\/2/);
     await expect(page.locator('#hq-2')).toBeVisible();
+  });
+
+  test('Onde ler na Hoje volta para a Hoje', async ({ page }) => {
+    await page.goto('/#hoje');
+    await page.locator('.home-hero').getByRole('button', { name: 'Onde ler' }).click();
+    await expect(page).toHaveURL(/#explorar\/links\?hq=\d+&from=%23hoje/);
+    await expect(page.locator('.links-reading')).toBeVisible();
+    await page.getByRole('button', { name: 'Voltar à leitura' }).click();
+    await expect(page).toHaveURL(/#hoje$/);
+  });
+
+  test('aba Links volta a existir e lista todos os grupos', async ({ page }) => {
+    await page.goto('/#explorar/extras');
+    await page.getByRole('button', { name: 'Links', exact: true }).click();
+    await expect(page).toHaveURL(/#explorar\/links$/);
+    await expect(page.locator('.links-reading')).toHaveCount(0);
+    await expect(page.locator('.links-list .link-card')).toHaveCount(34);
   });
 
   test('Links para Extras usam fichas específicas e voltam ao conjunto', async ({ page }) => {
@@ -38,7 +62,14 @@ test.describe('Etapa 3 — Links contextuais da leitura', () => {
     await expect(card.getByRole('button', { name: 'Ver links desta leitura' })).toBeVisible();
     await expect(card).not.toContainText('Edição brasileira:');
     await card.getByRole('button', { name: 'Ver links desta leitura' }).click();
+    await expect(page).toHaveURL(/#explorar\/links\?extra=30&from=/);
     await expect(page.locator('.link-card.is-targeted')).toHaveCount(1);
+    // O destino que traz a leitura vem primeiro; o outro fica como “Outros destinos”.
+    const destinations = page.locator('.link-card .link-destination');
+    await expect(destinations.first()).toHaveClass(/is-match/);
+    await expect(destinations.first()).toContainText('Marvel Team-Up #141–150');
+    await expect(page.locator('.link-others-label')).toHaveText('Outros destinos deste conjunto');
+    await expect(destinations.nth(1)).toHaveClass(/is-other/);
     await page.getByRole('button', { name: 'Voltar à leitura' }).click();
     await expect(page.locator('[data-explore-target="extra"]')).toContainText('Marvel Team-Up');
   });
@@ -70,6 +101,7 @@ test.describe('Etapa 3 — Links contextuais da leitura', () => {
       await page.locator('#hq-2 .ck-row-main').click();
       await page.locator('.ck-detail, .ck-sheet[open]').getByRole('button', { name: 'Onde ler esta edição' }).click();
       await expect(page.locator('.link-card.is-targeted')).toBeFocused();
+      await expect(page.locator('.links-reading')).toBeVisible();
       await page.goBack();
       await expect(page.locator('#hq-2')).toBeVisible();
       await page.goto('/#explorar/links?lq=Marvel');

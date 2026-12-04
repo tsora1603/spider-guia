@@ -50,14 +50,14 @@ test('a ficha oferece “Onde ler” e o retorno devolve a mesma edição', asyn
   // Ação secundária: contorno neutro, sem disputar cor com “Marcar como lida”.
   await expect(where).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await where.click();
-  await expect(page).toHaveURL(/#explorar\/links\?link=spider-man-1963/);
+  await expect(page).toHaveURL(/#explorar\/links\?hq=2&/);
   await expect(page.locator('.link-card.is-targeted')).toBeFocused();
   await page.getByRole('button', { name: 'Voltar à leitura' }).click();
   await expect(row).toBeFocused();
   await expect(row).toHaveClass(/is-selected/);
   await row.getByRole('button', { name: /Marcar como lida/ }).click();
   await detail(page).getByRole('button', { name: 'Onde ler esta edição' }).click();
-  await expect(page).toHaveURL(/link=spider-man-1963/);
+  await expect(page).toHaveURL(/hq=2/);
   await page.goBack();
   await expect(page.locator('#hq-2')).toHaveAttribute('data-progress-status', 'Sim');
   await expect(page.locator('#hq-2')).toBeFocused();
@@ -251,13 +251,13 @@ test('a fase da Saga do Clone aponta para o guia brasileiro', async ({ page }) =
   ).toBeVisible();
 });
 
-test('Explorar tem só Extras e Saga do Clone; Jornada e Links seguem por outros caminhos', async ({
+test('Explorar tem Extras, Saga do Clone e Links; a Jornada segue por outro caminho', async ({
   page
 }) => {
   await page.goto('/#explorar');
   await expect(page).toHaveURL(/#explorar\/extras$/);
   const tabs = page.locator('.explore-sections button');
-  await expect(tabs).toHaveText(['Extras', 'Saga do Clone']);
+  await expect(tabs).toHaveText(['Extras', 'Saga do Clone', 'Links']);
   await expect(page.locator('.extras-list .pill.go').first()).toHaveCSS(
     'color',
     await page.evaluate(() => {
@@ -273,5 +273,5 @@ test('Explorar tem só Extras e Saga do Clone; Jornada e Links seguem por outros
   await expect(page).toHaveURL(/#checklist$/);
   await page.goto('/#explorar/links');
   await expect(page.locator('.links-list')).toBeVisible();
-  await expect(page.locator('.explore-sections [aria-pressed="true"]')).toHaveCount(0);
+  await expect(page.locator('.explore-sections [aria-pressed="true"]')).toHaveText('Links');
 });

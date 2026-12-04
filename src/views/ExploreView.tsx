@@ -19,10 +19,10 @@ import {
 
 type ExploreSection = 'extras' | 'clone' | 'links';
 
-// Links não é aba: a página reúne os destinos de “Onde ler” e os resultados da busca.
 const SECTION_LABELS: Array<[ExploreSection, string]> = [
   ['extras', 'Extras'],
-  ['clone', 'Saga do Clone']
+  ['clone', 'Saga do Clone'],
+  ...(linksEnabled ? [['links', 'Links'] as [ExploreSection, string]] : [])
 ];
 
 function GlobalSearch({ query }: { query: string }) {

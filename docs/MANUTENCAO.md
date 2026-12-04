@@ -19,7 +19,7 @@ Abra `data/src/editorial/links.json` no editor ou use **Edit** no GitHub. Essa l
 }
 ```
 
-Use um ID único e estável. O exemplo cria um card na página de Links (`#explorar/links`), que não é aba: ela recebe o “Onde ler” e a busca de Explorar. Para associar botões a HQs, Extras ou arcos, acrescente `targets` conforme [Arquitetura](ARQUITETURA.md#links-editoriais-e-cobertura). Confira o endereço no navegador; os validadores não comprovam disponibilidade externa.
+Use um ID único e estável. O exemplo cria um card na aba Links (`#explorar/links`), que também recebe o “Onde ler” e a busca de Explorar. Preencha `coverage` (no grupo ou em cada destino) com série, volume e edições: é ela que diz em qual destino a edição está. Para associar botões a HQs, Extras ou arcos, acrescente `targets` conforme [Arquitetura](ARQUITETURA.md#links-editoriais-e-cobertura). Confira o endereço no navegador; os validadores não comprovam disponibilidade externa.
 
 **Links históricos:** o validador protege IDs, ordem, títulos, rótulos e URLs originais. Para corrigir uma URL/rótulo histórico, ajuste também **somente a entrada correspondente** em `data/snapshots/editorial-links-baseline.json` e explique o motivo no pull request. Preserve a ordem dos grupos e ao menos um destino por grupo; não regenere o snapshot inteiro para contornar erros.
 

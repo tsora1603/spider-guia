@@ -50,16 +50,50 @@ export function exploreTarget(
   return `#explorar/${section}?${params.toString()}`;
 }
 
-/** A única representação de multi-targets usa `link` repetido no hash.
- * Preserva deep links individuais e permite voltar ao ponto de leitura.
+/**
+ * Hash para onde “Voltar à leitura” pode levar. Qualquer rota interna serve (o roteador
+ * trata as desconhecidas como Hoje); só a própria aba Links é recusada, para não criar
+ * um retorno que aponta para si mesmo.
  */
+export function isReturnHash(from: string | null | undefined): from is string {
+  return Boolean(from && /^#[a-z]/.test(from) && !/^#(?:explorar\/)?links(?:[/?]|$)/.test(from));
+}
+
+function withReturn(params: URLSearchParams, from?: string): string {
+  if (isReturnHash(from)) params.set('from', from);
+  return `#explorar/links${params.size ? `?${params.toString()}` : ''}`;
+}
+
+/** Grupos de links escolhidos diretamente (Saga do Clone, busca): `link` repetido. */
 export function contextualLinksTarget(linkIds: readonly string[], from?: string): string {
   const params = new URLSearchParams();
   for (const id of new Set(linkIds.filter(Boolean))) params.append('link', id);
-  if (from && /^#(?:checklist(?:\/hq\/\d+)?|explorar\/(?:extras|clone))(?:\?|$)/.test(from)) {
-    params.set('from', from);
-  }
-  return `#explorar/links${params.size ? `?${params.toString()}` : ''}`;
+  return withReturn(params, from);
+}
+
+/** Leitura cuja localização a aba Links mostra: edições do catálogo ou uma ficha de Extras. */
+export type ReadingRef = { kind: 'item'; ids: number[] } | { kind: 'extra'; id: number };
+
+/**
+ * “Onde ler” leva a leitura na URL, não os links já calculados: a aba Links descobre
+ * os grupos e os destinos que contêm a edição a partir dos dados, e a URL continua
+ * válida quando links.json muda.
+ */
+export function readingLinksTarget(ref: ReadingRef, from?: string): string {
+  const params = new URLSearchParams();
+  if (ref.kind === 'extra') params.set('extra', String(ref.id));
+  else for (const id of new Set(ref.ids)) params.append('hq', String(id));
+  return withReturn(params, from);
+}
+
+export function readingRefFromQuery(params: URLSearchParams): ReadingRef | null {
+  const extra = Number(params.get('extra'));
+  if (params.has('extra') && Number.isSafeInteger(extra)) return { kind: 'extra', id: extra };
+  const ids = params
+    .getAll('hq')
+    .map(Number)
+    .filter((id) => Number.isSafeInteger(id) && id > 0);
+  return ids.length ? { kind: 'item', ids: [...new Set(ids)] } : null;
 }
 
 /** Aceita tanto os IDs estáveis quanto índices numéricos de URLs legadas. */

@@ -1,23 +1,20 @@
-import { cloneEntries, editorialExtras, readings } from '../data/model';
-import { editorialLinks, linksEnabled, router } from '../runtime/controller';
+import { editorialExtras } from '../data/model';
+import { linksEnabled, router } from '../runtime/controller';
 import {
-  createLinkAssociations,
   linkTargetsFor,
   linkTargetsForCloneArc,
-  linkTargetsForCloneStep,
-  linkTargetsForItems
+  linkTargetsForCloneStep
 } from '../links/associations';
+import { linkAssociations as associations } from '../links';
 import { rememberReadingReturn } from '../links/return-context';
-import { contextualLinksTarget, exploreTarget, extraAnchorKey } from '../views/explore-navigation';
+import {
+  contextualLinksTarget,
+  exploreTarget,
+  extraAnchorKey,
+  isReturnHash,
+  readingLinksTarget
+} from '../views/explore-navigation';
 import { Icon } from './Icon';
-
-// Índice construído uma vez sobre IDs explícitos; sem matching por títulos ou LGY.
-const associations = createLinkAssociations(
-  editorialLinks,
-  readings,
-  editorialExtras,
-  new Set(cloneEntries.map((entry: any) => entry.arcId))
-);
 
 export function hasReadingLinks(kind: 'item' | 'extra', id: number): boolean {
   return linkTargetsFor(associations, kind, id).length > 0;
@@ -37,46 +34,26 @@ export function ReadingLinksAction({
   if (!linksEnabled) return null;
   const linkIds = linkTargetsFor(associations, kind, id);
   if (!linkIds.length && !compact) return null;
-  // O link de retorno também funciona após recarregar a página e no Modo Foco.
-  const current = location.hash;
-  const source =
-    kind === 'extra'
-      ? exploreTarget(
-          'extras',
-          'extra',
-          extraAnchorKey(editorialExtras.find((extra: { n: number }) => extra.n === id)!)
-        )
-      : current.startsWith('#explorar/extras') ||
-          current.startsWith('#checklist?') ||
-          current.startsWith('#hoje')
-        ? current
-        : `#checklist/hq/${id}`;
+  // Uma ficha de Extras volta para a própria ficha; uma edição volta para a tela em que
+  // o botão foi tocado (Hoje, Checklist…), lida só no clique para nunca ficar defasada.
+  const source = () => {
+    if (kind === 'extra') {
+      const extra = editorialExtras.find((entry: { n: number }) => entry.n === id);
+      return extra ? exploreTarget('extras', 'extra', extraAnchorKey(extra)) : undefined;
+    }
+    const here = location.hash || '#hoje';
+    return isReturnHash(here) ? here : `#checklist/hq/${id}`;
+  };
   return (
     <ReadingLinksButton
-      linkIds={linkIds}
-      source={source}
+      available={linkIds.length > 0}
+      target={() =>
+        readingLinksTarget(kind === 'extra' ? { kind, id } : { kind, ids: [id] }, source())
+      }
       kind={kind}
       id={id}
       compact={compact}
       label={label}
-    />
-  );
-}
-
-export function ReadingGroupLinksAction({ itemIds, label }: { itemIds: number[]; label: string }) {
-  if (!linksEnabled) return null;
-  const linkIds = linkTargetsForItems(associations, itemIds);
-  const source = location.hash.startsWith('#checklist?')
-    ? location.hash
-    : `#checklist/hq/${itemIds[0]}`;
-  return (
-    <ReadingLinksButton
-      linkIds={linkIds}
-      source={source}
-      kind="item"
-      id={itemIds[0]}
-      compact
-      label={`Ver links de ${label}`}
     />
   );
 }
@@ -87,8 +64,8 @@ export function CloneArcLinksAction({ arcId, label }: { arcId: string; label: st
   if (!explicit.length) return null;
   return (
     <ReadingLinksButton
-      linkIds={explicit}
-      source="#explorar/clone"
+      available
+      target={() => contextualLinksTarget(explicit, '#explorar/clone')}
       kind="item"
       id={0}
       compact
@@ -117,8 +94,8 @@ export function CloneGuideLinksAction({
   if (!linkIds.length) return null;
   return (
     <ReadingLinksButton
-      linkIds={linkIds}
-      source={exploreTarget('clone', 'passo', stepId)}
+      available
+      target={() => contextualLinksTarget(linkIds, exploreTarget('clone', 'passo', stepId))}
       kind="item"
       id={0}
       compact
@@ -129,23 +106,22 @@ export function CloneGuideLinksAction({
 }
 
 function ReadingLinksButton({
-  linkIds,
-  source,
+  available,
+  target,
   kind,
   id,
   compact,
   label,
   remember = true
 }: {
-  linkIds: readonly string[];
-  source: string;
+  available: boolean;
+  target: () => string;
   kind: 'item' | 'extra';
   id: number;
   compact: boolean;
   label: string;
   remember?: boolean;
 }) {
-  const available = linkIds.length > 0;
   return (
     <div class={`reading-links-action${compact ? ' is-compact' : ''}`}>
       <button
@@ -156,7 +132,7 @@ function ReadingLinksButton({
         title={available ? label : 'Nenhum link cadastrado para estas edições'}
         onClick={(event) => {
           if (remember) rememberReadingReturn(kind, id);
-          router.navigate(contextualLinksTarget(linkIds, source), event.currentTarget);
+          router.navigate(target(), event.currentTarget);
         }}
       >
         <Icon name="link" size={18} />

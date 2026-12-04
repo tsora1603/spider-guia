@@ -14,7 +14,7 @@ export const HELP_QUESTIONS: readonly HelpQuestion[] = [
   {
     id: 'onde-ler',
     title: 'Onde leio uma edição?',
-    body: 'Na Hoje, use “Onde ler” ao lado da próxima leitura. Na Checklist, abra a leitura e toque em “Onde ler esta edição”. Quando a edição não tem link cadastrado, o botão não aparece.'
+    body: 'Na Hoje, use “Onde ler” ao lado da próxima leitura. Na Checklist, abra a leitura e toque em “Onde ler esta edição”. A aba Links mostra os destinos que têm a edição e o que procurar neles. Quando a edição não tem link cadastrado, o botão não aparece.'
   },
   {
     id: 'pular',

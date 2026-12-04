@@ -9,6 +9,10 @@ export interface LinkCardDestination {
   /** Only shown when it differs from the card's shared coverage. */
   coverageLabel: string;
   extraTarget: string | null;
+  /** Cobertura efetiva do destino (a própria ou a do grupo), usada para achar a edição. */
+  coverage: EditorialCoverage[];
+  /** Ficha de Extras (`n`) que este destino atende, quando houver. */
+  extraId: number | null;
 }
 
 export interface EditorialLinkCard {
@@ -70,7 +74,9 @@ export function createEditorialLinkCards(
           : specificCoverage && specificCoverage !== commonCoverage
             ? specificCoverage
             : '',
-        extraTarget: extra ? extraAnchorKey(extra) : null
+        extraTarget: extra ? extraAnchorKey(extra) : null,
+        coverage: destination.coverage?.length ? destination.coverage : group.coverage || [],
+        extraId: extra ? extra.n : null
       };
     });
     const directIds = (group.targets || []).flatMap((target) =>

@@ -37,11 +37,11 @@ Os arquivos do catálogo são listados em `data/src/manifest.json`. Os arquivos 
 | Extra           | `{ "kind": "extra", "id": 30 }`                                   | `n` de `extras.json`                        |
 | Arco do Clone   | `{ "kind": "cloneArc", "id": "saga-do-clone-original-1975" }`     | `arcId` de `clone.json`                     |
 
-Confirme a correspondência antes de usar os exemplos. Números de edição não são IDs. Sem `targets`, o grupo precisa de `coverage` e aparece somente na página de Links (`#explorar/links`) e na busca de Explorar. `extraTarget` em um destino substitui a ficha associada; `null` a suprime. Títulos e coberturas não criam vínculos automaticamente.
+Confirme a correspondência antes de usar os exemplos. Números de edição não são IDs. Sem `targets`, o grupo precisa de `coverage` e aparece somente na aba Links (`#explorar/links`) e na busca de Explorar. `extraTarget` em um destino substitui a ficha associada; `null` a suprime. Títulos e coberturas não criam vínculos automaticamente.
 
 Volumes Panini exigem um alvo `items` com o `checklistId` do volume exato. Links das HQs americanas ou dos arcos não ativam o botão do encadernado; sem destino próprio, ele mostra **Sem link**.
 
-Os botões **Ler** da Checklist reúnem os destinos do grupo de leituras. `#explorar/links?link=<id>` abre um card; o parâmetro `from` guarda a rota para **Voltar à leitura**. O histórico restaura posição/filtros sem alterar progresso.
+**Onde ler** leva a leitura na URL, não os links: `#explorar/links?hq=<id>` (edição do catálogo) ou `?extra=<n>` (ficha de Extras). A aba Links consulta o mesmo índice de `targets` dos botões (`src/links/index.ts`), mostra só os grupos da leitura e destaca os destinos que a trazem, com o trecho da cobertura onde procurar. A correspondência fica em `src/links/reading-context.ts` e usa só regras gerais: LGY pela numeração histórica; séries por nome normalizado, ano do volume, intervalo e sufixo; a cobertura do destino substitui a do grupo, e um destino sem cobertura vale pela ficha de Extras que atende. Uma cobertura nova em `links.json` funciona sem código novo. `?link=<id>` (repetível) continua abrindo grupos escolhidos, como na Saga do Clone e na busca. O parâmetro `from` guarda qualquer rota interna para **Voltar à leitura**, exceto a própria aba Links. O histórico restaura posição/filtros sem alterar progresso.
 
 Fontes de pesquisa ficam em `data/src/fontes.json`. Evidências brasileiras ficam em `data/src/editorial/publication-evidence.json`, fora do build. Para editar destinos e preservar o baseline, siga [Manutenção](MANUTENCAO.md#como-adicionar-ou-modificar-links).
 
@@ -74,7 +74,7 @@ Volumes têm marcações próprias; HQs antigas não os concluem automaticamente
 | `#hoje`                                                   | Próxima leitura, “Em seguida”, progresso e grade |
 | `#checklist`, `#checklist/hq/:id`                         | Lista ou leitura específica                      |
 | `#explorar/extras`, `#explorar/clone`                     | Abas de Explorar                                 |
-| `#explorar/links`                                         | Destino de “Onde ler” e da busca; não é aba      |
+| `#explorar/links`                                         | Aba Links; com `?hq=`/`?extra=`, modo “Onde ler” |
 | `#ajuda`, `#ajuda?q=`                                     | Ajuda: busca única e as três categorias          |
 | `#ajuda/glossario`, `#ajuda/fontes`, `#ajuda/metodologia` | Uma categoria da Ajuda por vez                   |
 | `#configuracoes`                                          | Ajustes que valem na hora, com prévia da Hoje    |
