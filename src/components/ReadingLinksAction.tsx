@@ -26,11 +26,13 @@ export function hasReadingLinks(kind: 'item' | 'extra', id: number): boolean {
 export function ReadingLinksAction({
   kind,
   id,
-  compact = false
+  compact = false,
+  label = 'Ver links desta leitura'
 }: {
   kind: 'item' | 'extra';
   id: number;
   compact?: boolean;
+  label?: string;
 }) {
   if (!linksEnabled) return null;
   const linkIds = linkTargetsFor(associations, kind, id);
@@ -44,7 +46,9 @@ export function ReadingLinksAction({
           'extra',
           extraAnchorKey(editorialExtras.find((extra: { n: number }) => extra.n === id)!)
         )
-      : current.startsWith('#explorar/extras') || current.startsWith('#checklist?')
+      : current.startsWith('#explorar/extras') ||
+          current.startsWith('#checklist?') ||
+          current.startsWith('#hoje')
         ? current
         : `#checklist/hq/${id}`;
   return (
@@ -54,7 +58,7 @@ export function ReadingLinksAction({
       kind={kind}
       id={id}
       compact={compact}
-      label="Ver links desta leitura"
+      label={label}
     />
   );
 }

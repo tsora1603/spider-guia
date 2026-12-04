@@ -27,8 +27,8 @@ test('confirmação foca Cancelar, fecha com Esc ou fundo e devolve o foco sem a
 }) => {
   await seed(page);
   await page.goto('/#hoje');
-  await page.locator('#home-read-through').fill('5');
-  const trigger = page.getByRole('button', { name: 'Revisar e atualizar' });
+  await page.getByRole('button', { name: 'Tudo até ela' }).click();
+  const trigger = page.locator('.home-tile[data-number="5"]');
   const dialog = page.getByRole('dialog', { name: 'Marcar leituras como lidas?' });
 
   await trigger.click();
@@ -50,9 +50,8 @@ test('pular essencial: Voltar recebe o foco, Esc cancela e Pular mesmo assim sal
 }) => {
   await seed(page);
   await page.goto('/#hq/2');
-  const row = page.locator('#hq-2');
-  await row.locator('summary').click();
-  const skip = row.getByRole('button', { name: 'Pular', exact: true });
+  await expect(page.locator('#hq-2')).toHaveClass(/is-selected/);
+  const skip = page.locator('.ck-detail').getByRole('button', { name: 'Pular', exact: true });
   const dialog = page.getByRole('dialog', { name: 'Pular uma leitura essencial?' });
 
   await skip.click();

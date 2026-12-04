@@ -65,3 +65,44 @@ export function computeVirtualWindow(
   const total = heights.reduce((sum, height) => sum + height, 0);
   return { start, end, top, bottom: Math.max(0, total - cursor), total };
 }
+
+export interface PhaseRange {
+  historicalStart: number;
+  historicalEnd: number;
+  name: string;
+}
+
+export interface ChecklistPhaseSection<P extends PhaseRange = PhaseRange> {
+  index: number;
+  phase: P;
+  items: Reading[];
+}
+
+/** Índice da fase da Jornada que contém o número histórico, ou -1. */
+export function phaseIndexForNumber(phases: readonly PhaseRange[], number: number) {
+  return phases.findIndex(
+    (phase) => number >= phase.historicalStart && number <= phase.historicalEnd
+  );
+}
+
+/**
+ * Distribui a sequência pelas fases da Jornada sem reordenar nada.
+ * Leituras sem número histórico (anuais, extras, volumes Panini) ficam na fase
+ * da última edição principal que as precede; as anteriores à #1 ficam na primeira.
+ */
+export function assignJourneyPhases<P extends PhaseRange>(
+  items: readonly Reading[],
+  phases: readonly P[]
+): ChecklistPhaseSection<P>[] {
+  const sections = phases.map((phase, index) => ({ index, phase, items: [] as Reading[] }));
+  if (!sections.length) return [];
+  let current = 0;
+  for (const item of items) {
+    if (item.historicalNumber != null) {
+      const found = phaseIndexForNumber(phases, item.historicalNumber);
+      if (found >= 0) current = found;
+    }
+    sections[current].items.push(item);
+  }
+  return sections;
+}

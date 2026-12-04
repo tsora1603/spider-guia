@@ -102,6 +102,16 @@ async function readProgress(page: Page) {
   return page.evaluate(() => JSON.parse(localStorage.getItem('aranha-progress-v1') || '{}'));
 }
 
+// Ficha da leitura na Checklist: painel lateral no desktop, folha inferior no celular.
+async function openReadingDetail(page: Page, id: number) {
+  await page.locator(`#hq-${id} .ck-row-main`).click();
+  const detail = page.locator(
+    `.ck-detail .ck-detail-body[data-detail-id="${id}"], .ck-sheet[open] .ck-detail-body[data-detail-id="${id}"]`
+  );
+  await expect(detail).toBeVisible();
+  return detail;
+}
+
 test.describe('SPIDER·GUIA — fluxos críticos', () => {
   test.beforeEach(async ({ page }) => {
     await mockExternalAssets(page);
@@ -157,9 +167,9 @@ test.describe('SPIDER·GUIA — fluxos críticos', () => {
   test('Hoje destaca atualização em lote e preserva confirmação', async ({ page }) => {
     await initializeStorage(page);
     await page.goto('/#hoje');
-    await expect(page.getByRole('heading', { name: 'Já li até...' })).toBeVisible();
-    await page.locator('#home-read-through').fill('5');
-    await page.getByRole('button', { name: /Revisar e atualizar/ }).click();
+    await expect(page.getByRole('heading', { name: 'Marque o que já leu' })).toBeVisible();
+    await page.getByRole('button', { name: 'Tudo até ela' }).click();
+    await page.locator('.home-tile[data-number="5"]').click();
     await expect(page.getByRole('dialog')).toContainText('Marcar leituras como lidas?');
   });
 
@@ -196,18 +206,17 @@ test.describe('SPIDER·GUIA — fluxos críticos', () => {
     await initializeStorage(page);
     await page.goto('/#hoje');
 
-    const input = page.locator('#home-read-through');
-    const update = page.getByRole('button', { name: /Revisar e atualizar/ });
-    await expect(input).toBeVisible();
-    await expect(update).toBeDisabled();
-    await input.fill('1001');
-    await expect(update).toBeDisabled();
-    await input.fill('4');
-    await expect(update).toBeEnabled();
+    const grid = page.locator('.home-grid');
+    const tile = grid.locator('.home-tile[data-number="4"]');
+    await expect(tile).toBeVisible();
+    await expect(tile).toHaveAttribute('aria-pressed', 'false');
+    expect((await tile.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await grid.getByRole('button', { name: 'Tudo até ela' }).click();
+    await expect(tile).toHaveAccessibleName(/todas as edições até a #4/);
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
       .toBe(true);
-    await update.click();
+    await tile.click();
     await expect(page.getByRole('dialog')).toContainText('Marcar leituras como lidas?');
   });
 
@@ -240,8 +249,8 @@ test.describe('SPIDER·GUIA — fluxos críticos', () => {
     const row = page.locator('#hq-2');
     await expect(row).toBeVisible();
 
-    await row.locator('summary').click();
-    await row.getByRole('button', { name: 'Pular', exact: true }).click();
+    const detail = await openReadingDetail(page, 2);
+    await detail.getByRole('button', { name: 'Pular', exact: true }).click();
 
     const dialog = page.locator('#skipdlg');
     await expect(dialog).toBeVisible();
@@ -435,10 +444,9 @@ test.describe('SPIDER·GUIA — fluxos críticos', () => {
     await initializeStorage(page);
     await page.goto('/#hq/6');
 
-    const row = page.locator('#hq-6');
-    await expect(row).toBeVisible();
-    await row.locator('summary').click();
-    await row.getByRole('button', { name: 'Tudo até aqui' }).click();
+    await expect(page.locator('#hq-6')).toBeVisible();
+    const detail = await openReadingDetail(page, 6);
+    await detail.getByRole('button', { name: 'Tudo até aqui' }).click();
 
     const dialog = page.getByRole('dialog', { name: 'Editar em lote' });
     await expect(dialog).toBeVisible();
@@ -506,7 +514,7 @@ test.describe('SPIDER·GUIA — fluxos críticos', () => {
     await expect(empty).toBeVisible();
     await expect(empty).toContainText('Nenhuma leitura encontrada');
     await empty.getByRole('button', { name: 'Limpar busca e filtros' }).click();
-    await expect(page.locator('.checklist-series-group').first()).toBeVisible();
+    await expect(page.locator('.ck-row').first()).toBeVisible();
   });
 
   test('cada destino exibe estado de carregamento durante o lazy-load', async ({ page }) => {
@@ -612,16 +620,29 @@ test.describe('SPIDER·GUIA — fluxos críticos', () => {
     await page.goto('/#hq/2');
     const row = page.locator('#hq-2');
     await expect(row).toBeVisible();
-    await row.locator('summary').click();
-
-    const targets = [
+    const segmented = page.getByRole('group', { name: 'Mostrar leituras' });
+    const rowTargets = [
+      row.getByRole('button', { name: /Marcar como lida/ }),
+      row.locator('.ck-row-main'),
+      segmented.getByRole('button', { name: 'Por ler' }),
       page
         .getByRole('navigation', { name: 'Navegação principal' })
         .getByRole('button', { name: 'Checklist', exact: true }),
       page.getByRole('button', { name: 'Ações em lote B' }),
-      row.getByRole('button', { name: /Marcar como lida/ }),
-      row.getByRole('button', { name: 'Pular', exact: true }),
       page.getByRole('searchbox', { name: 'Buscar na Checklist' })
+    ];
+    for (const target of rowTargets) {
+      const box = await target.boundingBox();
+      expect(box, 'alvo deve estar renderizado').not.toBeNull();
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+      expect(box!.width).toBeGreaterThanOrEqual(44);
+    }
+    const detail = await openReadingDetail(page, 2);
+    const targets = [
+      detail.getByRole('button', { name: 'Fechar detalhes' }),
+      detail.getByRole('button', { name: /Marcar como lida/ }),
+      detail.getByRole('button', { name: 'Pular', exact: true }),
+      detail.getByRole('button', { name: 'Tudo até aqui' })
     ];
     for (const target of targets) {
       const box = await target.boundingBox();
@@ -677,37 +698,32 @@ test.describe('SPIDER·GUIA — sistema de listas (UX Etapa 2)', () => {
     await initializeStorage(page);
   });
 
-  test('Checklist: dropdown seleciona, fecha, restaura foco e responde a Escape/clique externo', async ({
+  test('Checklist: filtro segmentado indica a seleção, segue o teclado e grava na URL', async ({
     page
   }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto('/#checklist');
-    const trigger = page.locator('.checklist-toolbar .filter-trigger');
-    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-    await trigger.click();
-    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    const menu = page.getByRole('group', { name: 'Filtrar Checklist por status ou peso' });
-    await expect(menu).toBeVisible();
-    await menu.getByRole('button', { name: 'Pendentes' }).click();
-    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-    await expect(trigger).toBeFocused();
-    await expect(trigger).toContainText('Pendentes');
-    await trigger.press('ArrowDown');
-    await expect(menu).toBeVisible();
-    await page.keyboard.press('End');
-    await expect(menu.getByRole('button', { name: 'Essenciais' })).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(menu).toHaveCount(0);
-    await expect(trigger).toBeFocused();
-    await trigger.click();
-    await page.getByRole('heading', { name: 'Checklist' }).click();
-    await expect(menu).toHaveCount(0);
-    await trigger.press('ArrowDown');
-    await expect(menu.getByRole('button', { name: 'Pendentes', exact: true })).toBeFocused();
-    await page.keyboard.press('End');
-    await expect(menu.getByRole('button', { name: 'Essenciais', exact: true })).toBeFocused();
+    const group = page.getByRole('group', { name: 'Mostrar leituras' });
+    const all = group.getByRole('button', { name: 'Todas' });
+    const pending = group.getByRole('button', { name: 'Por ler' });
+    const read = group.getByRole('button', { name: 'Lidas' });
+    await expect(all).toHaveAttribute('aria-pressed', 'true');
+    await pending.click();
+    await expect(pending).toHaveAttribute('aria-pressed', 'true');
+    await expect(all).toHaveAttribute('aria-pressed', 'false');
+    await expect(pending).toBeFocused();
+    await expect(page).toHaveURL(/f=pendentes/);
     await page.keyboard.press('Tab');
-    await expect(menu).toHaveCount(0);
+    await expect(read).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(read).toHaveAttribute('aria-pressed', 'true');
+    await expect(page).toHaveURL(/f=lidas/);
+    await expect(page.locator('#app .screen-state.empty')).toBeVisible();
+    await group.getByRole('button', { name: 'Todas' }).click();
+    await expect(page).not.toHaveURL(/f=/);
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+      .toBe(true);
   });
 
   test('Extras reutiliza o dropdown e preserva o filtro editorial', async ({ page }) => {
@@ -776,27 +792,26 @@ test.describe('UX Etapa 3 — progresso nas três listas', () => {
     await initializeStorage(page);
   });
 
-  test('Pular fica visível com a edição fechada e exige confirmação só para essencial', async ({
-    page
-  }) => {
+  test('Pular fica na ficha da leitura e exige confirmação só para essencial', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await page.goto('/#checklist/hq/2');
     const row = page.locator('#hq-2');
     await expect(row).toBeVisible();
-    await expect(row.locator('.row-details')).not.toHaveAttribute('open', '');
-    const skip = row
-      .locator('.reading-row-end')
-      .getByRole('button', { name: 'Pular', exact: true });
-    await expect(skip).toBeVisible();
-    await skip.click();
-    await expect(row.locator('.row-details')).not.toHaveAttribute('open', '');
+    const detail = await openReadingDetail(page, 2);
+    await expect(
+      page.getByRole('dialog', { name: /The Amazing Spider-Man \(1963\) #1/ })
+    ).toBeVisible();
+    await detail.getByRole('button', { name: 'Pular', exact: true }).click();
     await expect(page.locator('#skipdlg')).toBeVisible();
     await page.getByRole('button', { name: 'Pular mesmo assim' }).click();
     await expect.poll(async () => (await readProgress(page))['2']).toBe('Pulei');
     await expect(row).toHaveAttribute('data-progress-status', 'Pulei');
-    await row.getByRole('button', { name: 'Desfazer pulo' }).click();
+    await detail.getByRole('button', { name: 'Desfazer pulo' }).click();
     await expect.poll(async () => (await readProgress(page))['2'] || 'Não').toBe('Não');
     await expect(row).toHaveAttribute('data-progress-status', 'Não');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.ck-sheet[open]')).toHaveCount(0);
+    await expect(row.locator('.ck-row-main')).toBeFocused();
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
       .toBe(true);
@@ -807,9 +822,10 @@ test.describe('UX Etapa 3 — progresso nas três listas', () => {
     const row = page.locator('#hq-2');
     await row.getByRole('button', { name: /Marcar como lida/ }).click();
     await expect.poll(async () => (await readProgress(page))['2']).toBe('Sim');
-    const filter = page.getByRole('button', { name: /^Filtrar Checklist/ });
-    await filter.click();
-    await page.getByRole('button', { name: 'Lidas', exact: true }).click();
+    await page
+      .getByRole('group', { name: 'Mostrar leituras' })
+      .getByRole('button', { name: 'Lidas', exact: true })
+      .click();
     await expect(page.locator('#hq-2')).toBeVisible();
     await expect(page.locator('#hq-2')).toContainText('Lida');
     await page
@@ -1169,8 +1185,7 @@ test.describe('Refactor · Checklist = sequência da Home', () => {
     await expect(page.locator('.home-next')).toContainText('The Amazing Spider-Man (1963) 1');
     await page.goto('/#checklist');
     const list = page.locator('[data-reading-sequence="true"]');
-    await list.locator('.checklist-series-toggle').first().click();
-    await expect(list.locator('.issue-entry').first()).toHaveAttribute('data-reading-id', '2');
+    await expect(list.locator('.ck-row').first()).toHaveAttribute('data-reading-id', '2');
     await expect(page.locator('.checklist-group-header')).toHaveCount(0);
     await expect(page.locator('.checklist-sequence-heading')).toContainText('Plano: Essenciais');
     await page.locator('[data-focus-toggle]').click();
@@ -1194,7 +1209,7 @@ test.describe('Refactor · Checklist = sequência da Home', () => {
     await expect(page.locator('.home-next')).toContainText('Amazing Fantasy #15');
     await page.goto('/#checklist');
     const list = page.locator('[data-reading-sequence="true"]');
-    await expect(list.locator('.issue-entry').first()).toHaveAttribute('data-reading-id', '1');
+    await expect(list.locator('.ck-row').first()).toHaveAttribute('data-reading-id', '1');
     await page.locator('[data-focus-toggle]').click();
     const focus = page.getByRole('region', { name: 'Modo foco da Checklist' });
     const row = focus.locator('.issue-entry');
@@ -1214,8 +1229,7 @@ test.describe('Refactor · Checklist = sequência da Home', () => {
     );
     await page.goto('/#checklist');
     await expect(page.locator('.checklist-plan-exception')).toHaveCount(0);
-    await page.locator('.checklist-series-toggle').first().click();
-    await expect(page.locator('.checklist-sequence-list .issue-entry').first()).toHaveAttribute(
+    await expect(page.locator('.checklist-sequence-list .ck-row').first()).toHaveAttribute(
       'data-reading-id',
       '2'
     );

@@ -197,45 +197,16 @@ a.lk,
 .checklist-sequence-list {
   overflow: hidden;
 }
-.checklist-sequence-chunk > .issue-entry + .issue-entry {
-  border-top: 1px solid var(--border-subtle);
-}
 .checklist-sequence-list {
   background: transparent;
   border: 0;
   box-shadow: none;
   border-radius: 0;
 }
-.checklist-series-group.is-single > .issue-entry {
-  border: 0;
-  margin: 0;
-  border-radius: 0;
-  background: transparent;
-}
 
 /* home */
 .home-next > .screen-state {
   width: 100%;
-}
-.home-upto-number input {
-  border: 0;
-  outline: 0;
-  box-shadow: none;
-  width: 100%;
-  min-width: 0;
-  min-height: 46px;
-  padding: 7px 0;
-  background: transparent;
-  color: var(--fg);
-  font: 600 0.9375rem var(--font-body);
-  margin: 0;
-}
-.home-upto-fields .btn {
-  flex: 1;
-  min-width: 0;
-  justify-content: center;
-  padding: 10px 12px;
-  font-size: 0.8125rem;
 }
 .home-progress-caption b {
   color: var(--fg);
@@ -280,22 +251,6 @@ a.lk,
   .home-rhythm {
     border-top: 0;
     border-left: 1px solid var(--border);
-  }
-}
-@media (max-width: 365px) {
-  .home-upto-fields .btn {
-    width: 100%;
-    flex: auto;
-  }
-}
-.home-upto-fields .btn {
-  font-weight: 750;
-  min-height: 46px;
-}
-@container home (max-width:390px) {
-  .home-upto-fields .btn {
-    width: 100%;
-    min-height: 46px;
   }
 }
 
@@ -464,12 +419,6 @@ a.lk,
   position: relative;
   font-size: 1.375rem;
 }
-
-/* home */
-.home-upto-number > span {
-  font-weight: 800;
-  color: var(--text-subtle);
-}
 .home-progress-amount span {
   font-size: 0.7rem;
   color: var(--mu);
@@ -533,20 +482,6 @@ a.lk,
 /* checklist */
 .issue-entry:is(:hover, :focus-within, .is-open) {
   background: var(--surface-reading-selected);
-}
-.checklist-sequence-chunk > .issue-entry {
-  contain: layout style;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  background: transparent;
-}
-.checklist-series-toggle .row-head {
-  display: grid;
-  gap: 5px;
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
 .focus-reader-card > .issue-entry {
   border: 0;
@@ -691,19 +626,6 @@ textarea:focus-visible {
   font-weight: 700;
   font-size: var(--text-xs);
 }
-
-/* home */
-.home-upto > p {
-  margin: 0 0 14px;
-  max-width: 50ch;
-}
-.home-upto-form > label {
-  display: block;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  font-weight: 700;
-  margin: 0 0 7px;
-}
 .home-journey-content p {
   margin: 4px 0 0;
   max-width: 78ch;
@@ -787,12 +709,6 @@ input.s,
 .account-password-form :focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: 2px;
-}
-
-/* checklist */
-.checklist-series-toggle:focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: -3px;
 }
 .reading-links-cta:focus-visible,
 .links-context-toolbar .btn:focus-visible {

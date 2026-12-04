@@ -57,8 +57,8 @@ for (const theme of ['dark', 'light'] as const) {
 
 test('Etapa 7 · filtro com teclado fecha por Escape e devolve o foco', async ({ page }) => {
   await prepare(page);
-  await page.goto('/#checklist');
-  const trigger = page.getByRole('button', { name: /Filtrar Checklist por status ou peso/ });
+  await page.goto('/#explorar/extras');
+  const trigger = page.getByRole('button', { name: /Filtrar leituras extras por categoria/ });
   await trigger.focus();
   await page.keyboard.press('ArrowDown');
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
@@ -67,9 +67,17 @@ test('Etapa 7 · filtro com teclado fecha por Escape e devolve o foco', async ({
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   await expect(trigger).toBeFocused();
   await trigger.click();
-  await page.getByRole('button', { name: 'Pendentes', exact: true }).click();
+  await page.getByRole('button', { name: 'Essenciais', exact: true }).click();
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-  await expect(trigger).toContainText('Pendentes');
+  await expect(trigger).toContainText('Essenciais');
+  await trigger.press('ArrowDown');
+  await page.keyboard.press('End');
+  await expect(page.locator('.filter-option').last()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.filter-option')).toHaveCount(0);
+  await trigger.click();
+  await page.getByRole('heading', { name: 'Explorar' }).click();
+  await expect(page.locator('.filter-option')).toHaveCount(0);
 });
 
 test('Etapa 7 · estado local não se apresenta como progresso sincronizado', async ({ page }) => {

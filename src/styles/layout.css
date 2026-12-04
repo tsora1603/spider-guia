@@ -269,9 +269,6 @@ main[data-tab='Hoje'] {
   main[data-tab='Hoje'] > .home-extras {
     grid-column: span 4;
   }
-  main[data-tab='Hoje'] > .home-upto {
-    grid-column: span 7;
-  }
   main[data-tab='Hoje'] > .home-sync {
     grid-column: span 5;
     align-self: stretch;

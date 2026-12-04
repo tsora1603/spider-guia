@@ -178,14 +178,6 @@
     transition: none;
   }
 }
-.virtual-checklist {
-  position: relative;
-  min-height: 1px;
-  contain: layout style;
-}
-.virtual-checklist .issue-entry {
-  contain: layout style;
-}
 .checklist-toolbar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
@@ -389,15 +381,6 @@
   background: var(--surface-1);
   margin: 10px 0;
 }
-.checklist-sequence-chunk {
-  display: block;
-}
-.checklist-sequence-list > .virtual-spacer {
-  display: block;
-}
-.checklist-sequence-chunk + .checklist-sequence-chunk > .issue-entry:first-child {
-  border-top: 1px solid var(--border-subtle);
-}
 .focus-reader-nav .i {
   width: 17px;
   height: 17px;
@@ -435,66 +418,7 @@
   padding: 8px 10px;
   font-size: 0.8125rem;
 }
-.checklist-series-group {
-  margin: 0 0 12px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius);
-  background: var(--surface-list);
-  overflow: hidden;
-  transition: background-color var(--ease);
-}
-.checklist-series-heading {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-right: 12px;
-  background: transparent;
-}
-.checklist-series-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex: 1;
-  min-width: 0;
-  min-height: 88px;
-  padding: 14px 16px;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  text-align: left;
-  font: inherit;
-  cursor: pointer;
-}
-.checklist-series-toggle > .i {
-  flex: none;
-  width: 20px;
-  height: 20px;
-}
-.checklist-series-toggle:hover {
-  background: transparent;
-}
-.checklist-series-items {
-  border-top: 1px solid var(--border-subtle);
-}
-.checklist-series-group:is(.is-open, :focus-within):not(.is-single),
-.checklist-series-group:has(> .checklist-series-heading:hover),
-.checklist-series-group.is-single:has(> .issue-entry:is(:hover, :focus-within, .is-open)) {
-  background: var(--surface-reading-selected);
-  border-color: var(--border-emphasis);
-}
-.checklist-series-items .issue-entry:is(:hover, :focus-within, .is-open) {
-  background: transparent;
-}
 @media (max-width: 600px) {
-  .checklist-series-heading {
-    gap: 4px;
-    padding-right: 8px;
-  }
-  .checklist-series-toggle {
-    padding: 12px 10px;
-    gap: 6px;
-  }
   .reading-links-action.is-compact .reading-links-cta {
     min-width: 60px;
     padding: 7px;
@@ -506,11 +430,6 @@
   .reading-links-action {
     display: block;
   }
-}
-.virtual-spacer {
-  display: block;
-  width: 1px;
-  pointer-events: none;
 }
 .focus-mode-toggle {
   margin-top: var(--space-4);

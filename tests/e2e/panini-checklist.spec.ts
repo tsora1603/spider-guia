@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import {
-  configuredCloneSteps,
   configuredItemLinks,
   configuredCatalog,
   configuredReadings
@@ -50,13 +49,16 @@ test('Checklist Panini: link antigo abre volume, preserva história e Modo Foco 
   await expect(volume).toBeVisible();
   await expect(volume).toHaveAttribute('data-progress-status', 'Não');
   await expect(page.locator('#hq-410')).toHaveCount(0);
-  const group = page.locator('.checklist-series-group').filter({ has: volume });
-  const available =
-    configuredItemLinks(configuredCloneSteps.slice(0, 18).map((step) => step.checklistId!)).length >
-    0;
-  if (available) await expect(group.locator('.reading-links-cta')).toBeEnabled();
-  else await expect(group.locator('.reading-links-cta')).toBeDisabled();
-  await expect(group.locator('.reading-links-cta')).toHaveText(available ? 'Ler' : 'Sem link');
+  await volume.locator('.ck-row-main').click();
+  const sheet = page.locator('.ck-sheet[open]');
+  await expect(sheet.locator('.ck-detail-body')).toHaveAttribute('data-detail-id', '1302');
+  await expect(sheet).toContainText('Reúne');
+  const available = configuredItemLinks([1302]).length > 0;
+  if (available)
+    await expect(sheet.getByRole('button', { name: 'Onde ler esta edição' })).toBeEnabled();
+  else await expect(sheet.locator('.reading-links-cta')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
   await volume.getByRole('button', { name: /Marcar como lida/ }).click();
   await expect(volume).toHaveAttribute('data-progress-status', 'Sim');
   expect(await stored(page)).toMatchObject({ '410': 'Sim', '1302': 'Sim' });
@@ -79,7 +81,7 @@ test('Checklist Panini: volume e guia compartilham a mesma marcação independen
 }) => {
   await prepare(page);
   await page.goto('/#checklist/hq/1302');
-  await page.locator('#hq-1302').getByRole('button', { name: 'Ver este volume no guia' }).click();
+  await page.locator('.ck-detail').getByRole('button', { name: 'Ver este volume no guia' }).click();
   await expect(page).toHaveURL(/#explorar\/clone\?passo=panini-saga-01/);
   const step = page.locator('#clone-step-panini-saga-01');
   await step.locator('.clone-checklist > summary').click();

@@ -44,7 +44,7 @@ test('Pages: assets, chunks, rotas por hash e progresso funcionam na subpasta', 
   await page.reload();
   await expect(volume).toHaveAttribute('data-progress-status', 'Sim');
 
-  await volume.getByRole('button', { name: 'Ver este volume no guia' }).click();
+  await page.locator('.ck-detail').getByRole('button', { name: 'Ver este volume no guia' }).click();
   await expect(page).toHaveURL(/\/spider-guia\/#explorar\/clone\?passo=panini-saga-01$/);
   await expect(page.locator('[data-clone-section="base"] [data-clone-step]')).toHaveCount(19);
   await page.reload();
@@ -56,7 +56,7 @@ test('Pages: assets, chunks, rotas por hash e progresso funcionam na subpasta', 
   await page.goto('./#configuracoes');
   await expect(page.getByRole('button', { name: 'Exportar JSON' })).toBeVisible();
   await page.goto('./#hoje');
-  await expect(page.getByRole('heading', { name: 'Já li até...' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Marque o que já leu' })).toBeVisible();
 
   const icon = await page.locator('link[rel="icon"]').getAttribute('href');
   expect(icon).toBeTruthy();

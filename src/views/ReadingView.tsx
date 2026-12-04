@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { appState } from '../state/app-state';
 import { cloneGuide, editorialExtras } from '../data/model';
-import { VirtualizedChecklist } from '../components/VirtualizedChecklist';
+import { Checklist } from '../components/Checklist';
 import { ExtraCard, CloneSummary, extraState } from '../components/Editorial';
 import { useProgressCounts } from '../components/Progress';
 import { itemsById } from '../data/model';
@@ -337,5 +337,5 @@ export function CloneView() {
 }
 
 export function ReadingView() {
-  return <VirtualizedChecklist />;
+  return <Checklist />;
 }

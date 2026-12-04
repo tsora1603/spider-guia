@@ -14,7 +14,7 @@ import { router } from '../runtime/controller';
 import { bulkProgressUi } from '../progress/bulk-ui';
 import { ReadingLinksAction, hasReadingLinks } from './ReadingLinksAction';
 
-const noteFor = (item: Reading) => {
+export const noteFor = (item: Reading) => {
   const notes = item.notes || '';
   const extraNote = item.extraNote || '';
   const filteredNotes = extraDetailsById[item.id]

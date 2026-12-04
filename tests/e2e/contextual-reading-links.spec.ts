@@ -18,7 +18,7 @@ test.describe('Etapa 3 — Links contextuais da leitura', () => {
     const row = await openIssue(page, 2);
     await expect(row).not.toContainText('Onde encontrar no Brasil');
     await expect(row.locator('.reading-links-cta')).toHaveCount(0);
-    const cta = page.locator('[data-series-key="series-2"] .checklist-series-heading .reading-links-cta');
+    const cta = page.locator('.ck-detail').getByRole('button', { name: 'Onde ler esta edição' });
     await expect(cta).toBeVisible();
     await cta.click();
     await expect(page).toHaveURL(/#explorar\/links\?link=spider-man-1963/);
@@ -46,8 +46,9 @@ test.describe('Etapa 3 — Links contextuais da leitura', () => {
   test('sem vínculo explícito não existe CTA por aproximação de numeração LGY', async ({
     page
   }) => {
-    const row = await openIssue(page, 1);
-    await expect(row.getByRole('button', { name: 'Ver links desta leitura' })).toHaveCount(0);
+    await openIssue(page, 1);
+    await expect(page.locator('.ck-detail .ck-detail-body')).toHaveAttribute('data-detail-id', '1');
+    await expect(page.locator('.ck-detail .reading-links-cta')).toHaveCount(0);
   });
 
   test('vários grupos selecionados aparecem juntos, com foco, sem dropdowns', async ({ page }) => {
@@ -66,7 +67,8 @@ test.describe('Etapa 3 — Links contextuais da leitura', () => {
     for (const width of [320, 1440]) {
       await page.setViewportSize({ width, height: 800 });
       await openIssue(page, 2);
-      await page.locator('[data-series-key="series-2"] .checklist-series-heading .reading-links-cta').click();
+      await page.locator('#hq-2 .ck-row-main').click();
+      await page.locator('.ck-detail, .ck-sheet[open]').getByRole('button', { name: 'Onde ler esta edição' }).click();
       await expect(page.locator('.link-card.is-targeted')).toBeFocused();
       await page.goBack();
       await expect(page.locator('#hq-2')).toBeVisible();

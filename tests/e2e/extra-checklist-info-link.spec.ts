@@ -9,8 +9,9 @@ test.beforeEach(async ({ page }) => {
 /** A Checklist deve evitar duplicar fichas editoriais extensas. */
 test('Amazing Fantasy #15 oferece apenas Mais informações e abre a ficha exata em Explorar', async ({ page }) => {
   await page.goto('/#checklist/hq/1');
-  const row = page.locator('#hq-1');
-  await expect(row).toBeVisible();
+  await expect(page.locator('#hq-1')).toBeVisible();
+  const row = page.locator('.ck-detail');
+  await expect(row.locator('.ck-detail-body')).toHaveAttribute('data-detail-id', '1');
   await expect(row.locator('details')).toHaveCount(0);
   const link = row.getByRole('link', { name: /Mais informações sobre Amazing Fantasy #15/i });
   await expect(link).toBeVisible();
@@ -32,9 +33,8 @@ test('Amazing Fantasy #15 oferece apenas Mais informações e abre a ficha exata
 
 test('link de uma edição pertencente a um Extra com várias HQs abre o grupo correto', async ({ page }) => {
   await page.goto('/#checklist/hq/256');
-  const row = page.locator('#hq-256');
-  await expect(row).toBeVisible();
-  const link = row.locator('a.extra-more-info-link');
+  await expect(page.locator('#hq-256')).toBeVisible();
+  const link = page.locator('.ck-detail a.extra-more-info-link');
   await expect(link).toBeVisible();
   await expect(link).toHaveAttribute('href', '#explorar/extras?extra=256-257-258');
   await link.click();

@@ -65,13 +65,13 @@ Passos têm IDs estáveis, `itemIds` para cobertura e `arcIds` para links. `entr
 | `readings`          | 1.320 registros para backup/sync, incluindo os volumes            |
 | `checklistReadings` | 1.236 leituras visíveis; usadas por Home, Checklist, Foco e busca |
 
-Volumes têm marcações próprias; HQs antigas não os concluem automaticamente. Backups antigos com as 1.301 HQs continuam aceitos e preservam as marcações atuais dos volumes. Links para HQs substituídas abrem o volume correspondente. “Já li até” usa somente HQs principais visíveis; volumes exigem marcação explícita.
+Volumes têm marcações próprias; HQs antigas não os concluem automaticamente. Backups antigos com as 1.301 HQs continuam aceitos e preservam as marcações atuais dos volumes. Links para HQs substituídas abrem o volume correspondente. A grade de marcação da Hoje mostra uma posição por edição histórica: um toque alterna aquela HQ, e “Tudo até ela” (ou Shift+clique) registra a linha principal até o número, com prévia, confirmação e desfazer. Esse registro usa somente HQs principais visíveis; volumes exigem marcação explícita, e o quadrado de uma HQ reunida em volume abre o volume na Checklist.
 
 ## Endereços importantes
 
 | Rota                                                                | Destino                                          |
 | ------------------------------------------------------------------- | ------------------------------------------------ |
-| `#hoje`                                                             | Próxima leitura                                  |
+| `#hoje`                                                             | Próxima leitura, “Em seguida”, progresso e grade |
 | `#checklist`, `#checklist/hq/:id`                                   | Lista ou leitura específica                      |
 | `#explorar/jornada`, `extras`, `clone`, `links`                     | Seções de Explorar; cada nome segue `#explorar/` |
 | `#ajuda`, `#ajuda/glossario`, `#ajuda/fontes`, `#ajuda/metodologia` | Ajuda                                            |
@@ -86,6 +86,6 @@ Preserve aliases antigos como `#inicio`, `#ler/*` e `#conta/*`. Testes de lógic
 - `setup.sql` continua como etapa inicial do banco; aplique depois a migração de `supabase/migrations/`. O cliente exige as RPCs do protocolo protegido, sem fallback para escrita direta. Consulte [Supabase](SUPABASE-E-SEGURANCA.md).
 - `data.js`, `generated-data.json`, `public/validator.js` e os baselines editoriais continuam servindo à validação/compatibilidade. O catálogo completo não é importado pelo bundle inicial; o validador global ainda é carregado pelo HTML e usado com `?debug=1`.
 - `data/src/pular.json` também segue no contrato gerado/validador, embora não tenha tela própria.
-- O controlador mantém a fachada de exports; `FilterDropdown` controla os filtros em Preact.
+- O controlador mantém a fachada de exports; `FilterDropdown` controla os filtros dos Extras em Preact; a Checklist usa botões segmentados e agrupa as leituras pelas fases da Jornada (`assignJourneyPhases`), com renderização preguiçosa por fase.
 
 A cobertura #1–#1000 continua sendo um contrato editorial validado no build. Os limites da interface e das ações derivam do índice em `src/data/historical-range.mjs`. Volumes declaram `publication: { series, issue }` junto a `checklistId` em `clone.json`; a Checklist usa esses campos, preservando os IDs. Links vêm de `links.json`.
