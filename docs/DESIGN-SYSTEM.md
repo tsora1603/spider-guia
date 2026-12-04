@@ -11,6 +11,7 @@ Os estilos ficam em `src/styles/`, carregados por `index.css` nesta ordem: `toke
 - Introduções de seção usam `.section-intro`, texto simples sem caixa, para o conteúdo começar logo.
 - `ScreenState` apresenta carregamento, vazio e erro sem apagar progresso.
 - Modais precisam de título acessível, foco contido/restaurado e conteúdo acessível em telas pequenas.
+- Todo diálogo é um componente Preact montado em `App` (o `index.html` só tem `#root` e a região de avisos). Serviços abrem diálogos por canais em `src/ui/dialogs.ts`: `confirmAction()` devolve uma `Promise<boolean>`; `skipDialogUi` e `loginDialogUi` abrem a confirmação de pular essencial e o login.
 - Diferencie Não, Sim e Pulei por texto. Checklist e Foco usam o mesmo plano; cada leitura tem status próprio. Ler aparece no grupo; Sem link permanece desabilitado.
 - A navegação tem cinco destinos, com barra inferior no celular e lateral no desktop. Confira temas claro/escuro/automático e escalas de fonte.
 

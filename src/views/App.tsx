@@ -14,6 +14,9 @@ import { Onboarding } from '../components/Onboarding';
 import { useReadingPreferences } from '../preferences/hooks';
 import { BulkProgressDialog } from '../components/BulkProgressDialog';
 import { KeyboardShortcuts } from '../components/KeyboardShortcuts';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { SkipDialog } from '../components/SkipDialog';
+import { LoginDialog } from '../auth/LoginDialog';
 import { ScreenState, ViewErrorBoundary } from '../components/ScreenState';
 import { ProgressBarVisual } from '../design/ProgressVisuals';
 import { PageHeader } from '../components/PageHeader';
@@ -98,5 +101,8 @@ export function App() {
     <BulkProgressDialog />
     <KeyboardShortcuts />
     {!preferences.onboardingComplete ? <Onboarding /> : null}
+    <LoginDialog />
+    <ConfirmDialog />
+    <SkipDialog />
   </>;
 }

@@ -13,10 +13,8 @@ import { uiStore } from '../ui/ui-store';
 import { sync } from './sync-service';
 import { linksEnabled } from '../config/public';
 import { supabaseClient, ensureSupabaseClient } from '../auth/auth-session';
-import { initializeAuthDialog } from '../auth/login-dialog';
-import { $, initializeDialogs } from '../ui/dialogs';
+import { $ } from '../ui/dialogs';
 import { router } from './navigation';
-import { setStatus } from '../progress/actions';
 export { linksEnabled } from '../config/public';
 export { router } from './navigation';
 export { supabaseClient, ensureSupabaseClient } from '../auth/auth-session';
@@ -69,8 +67,6 @@ export function initializeRuntime() {
   initialized = true;
   progressStore.load();
   if (isSyncBlocked()) sync.invalidate();
-  initializeDialogs((id) => setStatus(id, 'Pulei'));
-  initializeAuthDialog();
   addEventListener('storage', (event) => {
     if (
       event.key === LOCAL_RESET_GUARD_KEY ||
