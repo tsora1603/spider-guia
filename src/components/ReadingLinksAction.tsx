@@ -144,7 +144,7 @@ function ReadingLinksButton({
     <div class={`reading-links-action${compact ? ' is-compact' : ''}`}>
       <button
         type="button"
-        class="btn reading-links-cta reading-links-green"
+        class="btn reading-links-cta"
         disabled={!available}
         aria-label={available ? label : 'Link de leitura ainda não cadastrado'}
         title={available ? label : 'Nenhum link cadastrado para estas edições'}

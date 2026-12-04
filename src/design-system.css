@@ -1,6 +1,5 @@
 /* Etapa 4 · tokens, temas e componentes transversais */
 :root{
-  --reading-link-bg:#167342;--reading-link-hover:#105c34;
   --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;--space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;
   --radius-xs:.375rem;--radius-sm:.75rem;--radius-md:1rem;--radius-lg:1.125rem;--radius-pill:999px;
   --elevation-1:0 .5rem 1.5rem rgb(0 0 0/.14);--elevation-2:0 1rem 2.625rem rgb(0 0 0/.22);--elevation-focus:0 0 0 .1875rem var(--focus-ring-soft);
@@ -56,11 +55,14 @@
 :root{--bg:var(--page);--fg:var(--text);--mu:var(--text-muted);--cd:var(--surface-1);--cd2:var(--surface-2);--bd:var(--border);--red:var(--primary-strong);--blue:var(--accent);--ok:var(--success);--warn:var(--warning);--sh:var(--shadow);--surface-page:var(--page)}
 
 body{font-family:var(--font-body);font-size:var(--text-md);line-height:var(--line-body);background:var(--page);color:var(--text)}
-h1,h2,h3,.big,.tile b{font-family:var(--font-display)}
+/* Bangers só para a marca, títulos de página e a próxima leitura; os demais títulos usam a fonte da interface. */
+h2,h3{font-family:var(--font-body)}
+.brand h1,.page-header h2,.home-issue-title{font-family:var(--font-display);font-weight:400}
 .card{padding:var(--space-5);border-radius:var(--radius-md);background:var(--surface-1);border-color:var(--border);box-shadow:var(--shadow)}
 .btn,.chip,.seg button,#nav button,.ck,a.lk,.skip-action,.filter-trigger,.filter-option,.acct button,.spoiler-level-control select,.toast button{min-height:var(--target-min)}
 .btn{border-radius:var(--radius-sm);background:var(--primary);color:#fff}.btn.g{background:transparent;color:var(--text);border-color:var(--border-strong)}
-.btn:disabled,.focus-reader-nav .btn:disabled{opacity:.48;cursor:not-allowed}
+/* Desativado é neutro: um vermelho desbotado parece erro, não indisponibilidade. */
+.btn:disabled,.focus-reader-nav .btn:disabled{opacity:1;cursor:not-allowed;background:var(--surface-control);border-color:var(--border-subtle);color:var(--text-subtle);box-shadow:inset 0 0 0 1px var(--border)}
 .tag{background:var(--surface-control);color:var(--text-muted)}.tag.e{background:var(--primary-tint-strong);color:var(--primary-strong)}
 .pill{background:var(--surface-control);color:var(--text-muted)}.pill.ok{background:var(--success-tint);color:var(--success-text)}
 input.s,.focus-field input,.account-focus-field input,.bulk-field select,.bulk-number,.read-through-input{background-color:var(--surface-field);color:var(--text);border-color:var(--border)}
@@ -97,10 +99,10 @@ input::placeholder{color:var(--text-subtle);opacity:1}
 .extra-more-info-link{
   display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);
   min-height:var(--target-min);max-width:100%;padding:.625rem 1rem;
-  border:1px solid var(--success);border-radius:var(--radius-sm);
-  background:var(--success-tint);color:var(--success-text);
+  border:1px solid var(--border-strong);border-radius:var(--radius-sm);
+  background:transparent;color:var(--link);
   font:700 var(--text-sm)/1.3 var(--font-body);text-decoration:none;
 }
-.extra-more-info-link:hover{background:var(--success);color:#fff;text-decoration:none}
+.extra-more-info-link:hover{background:var(--surface-hover);border-color:var(--border-emphasis);text-decoration:none}
 .extra-more-info-link .i{flex:none}
 @media(max-width:600px){.extra-more-info-link{width:100%}}

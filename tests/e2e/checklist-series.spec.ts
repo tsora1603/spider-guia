@@ -32,11 +32,12 @@ test('séries consecutivas preservam Amazing Fantasy e o Annual entre as ediçõ
   await expect(groups.nth(2)).toHaveAttribute('data-series-key', 'series-1227');
 });
 
-test('somente o título do grupo oferece o botão verde e permite voltar', async ({ page }) => {
+test('somente o título do grupo oferece o botão Ler e permite voltar', async ({ page }) => {
   await page.goto('/#checklist');
   const group = page.locator('[data-series-key="series-2"]');
   const groupLink = group.getByRole('button', { name: 'Ver links de The Amazing Spider-Man (1963) #1–#16', exact: true });
-  await expect(groupLink).toHaveCSS('background-color', 'rgb(22, 115, 66)');
+  // Ler é ação secundária: contorno neutro, sem disputar cor com a ação principal.
+  await expect(groupLink).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await groupLink.click();
   await expect(page).toHaveURL(/#explorar\/links\?link=spider-man-1963/);
   await expect(page.locator('.link-card.is-targeted')).toBeFocused();
