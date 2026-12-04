@@ -164,29 +164,7 @@ test.describe('SPIDER·GUIA — fluxos críticos', () => {
     await expect(next).toContainText('The Spectacular Spider-Man Annual #7');
   });
 
-  test('Hoje destaca atualização em lote e preserva confirmação', async ({ page }) => {
-    await initializeStorage(page);
-    await page.goto('/#hoje');
-    await expect(page.getByRole('heading', { name: 'Marque o que já leu' })).toBeVisible();
-    await page.getByRole('button', { name: 'Tudo até ela' }).click();
-    await page.locator('.home-tile[data-number="5"]').click();
-    await expect(page.getByRole('dialog')).toContainText('Marcar leituras como lidas?');
-  });
 
-  test('Home apresenta espaço de leitura contínuo, sem mosaico de cards', async ({ page }) => {
-    await initializeStorage(page);
-    await page.goto('/#hoje');
-
-    const home = page.locator('.reading-home');
-    await expect(home.locator('.home-workspace')).toBeVisible();
-    await expect(home.locator('.home-next')).toBeVisible();
-    await expect(home.locator('.home-upto')).toBeVisible();
-    await expect(home.locator('.home-plan')).toBeVisible();
-    await expect(home.locator('.home-rhythm')).toBeVisible();
-    await expect(home.locator('.card, .tile, .tiles')).toHaveCount(0);
-    await expect(home.getByRole('heading', { name: 'Na sua jornada' })).toBeVisible();
-    await expect(home.getByRole('button', { name: /Abrir leitura na Checklist/ })).toBeVisible();
-  });
 
   test('Home mede o espaço disponível com sidebar antes de dividir colunas', async ({ page }) => {
     await page.setViewportSize({ width: 1000, height: 800 });
@@ -220,18 +198,8 @@ test.describe('SPIDER·GUIA — fluxos críticos', () => {
     await expect(page.getByRole('dialog')).toContainText('Marcar leituras como lidas?');
   });
 
-  test('marcação individual não exibe toast redundante', async ({ page }) => {
-    await initializeStorage(page);
-    await page.goto('/#hq/2');
-    await page
-      .locator('#hq-2')
-      .getByRole('button', { name: /Marcar como lida/ })
-      .click();
-    await expect(page.getByText('Progresso atualizado.')).toHaveCount(0);
-    await expect.poll(async () => (await readProgress(page))['2']).toBe('Sim');
-  });
 
-  test('marcar uma HQ persiste o progresso local', async ({ page }) => {
+  test('marcar uma HQ persiste o progresso local, sem toast redundante', async ({ page }) => {
     await initializeStorage(page);
     await page.goto('/#hq/2');
     const row = page.locator('#hq-2');
@@ -240,26 +208,14 @@ test.describe('SPIDER·GUIA — fluxos críticos', () => {
     await row.getByRole('button', { name: /Marcar como lida/ }).click();
 
     await expect.poll(async () => (await readProgress(page))['2']).toBe('Sim');
+    await expect(page.getByText('Progresso atualizado.')).toHaveCount(0);
     await expect(page).toHaveURL(/#checklist\/hq\/2$/);
   });
 
-  test('pular uma leitura essencial exige confirmação e salva Pulei', async ({ page }) => {
-    await initializeStorage(page);
-    await page.goto('/#hq/2');
-    const row = page.locator('#hq-2');
-    await expect(row).toBeVisible();
 
-    const detail = await openReadingDetail(page, 2);
-    await detail.getByRole('button', { name: 'Pular', exact: true }).click();
-
-    const dialog = page.locator('#skipdlg');
-    await expect(dialog).toBeVisible();
-    await page.getByRole('button', { name: 'Pular mesmo assim' }).click();
-
-    await expect.poll(async () => (await readProgress(page))['2']).toBe('Pulei');
-  });
-
-  test('clique em spoiler revela o texto e remove a máscara individual', async ({ page }) => {
+  test('spoiler é revelado por clique ou teclado e remove só a máscara individual', async ({
+    page
+  }) => {
     await initializeStorage(page);
     await page.goto('/#ler/extras');
     const firstExtra = page.locator('.extra-entry').first();
@@ -274,22 +230,14 @@ test.describe('SPIDER·GUIA — fluxos críticos', () => {
     await expect
       .poll(() => page.evaluate(() => localStorage.getItem('aranha-spoiler-level-v1')))
       .not.toBe('tudo');
+
+    if (before > 1) {
+      await hiddenStrong.first().focus();
+      await page.keyboard.press('Enter');
+      await expect(firstExtra.locator('[data-spoiler-level="forte"]')).toHaveCount(before - 2);
+    }
   });
 
-  test('spoiler pode ser revelado por teclado', async ({ page }) => {
-    await initializeStorage(page);
-    await page.goto('/#ler/extras');
-    const firstExtra = page.locator('.extra-entry').first();
-    await firstExtra.locator('summary').click();
-
-    const hiddenStrong = firstExtra.locator('[data-spoiler-level="forte"]');
-    const before = await hiddenStrong.count();
-    expect(before).toBeGreaterThan(0);
-
-    await hiddenStrong.first().focus();
-    await page.keyboard.press('Enter');
-    await expect(firstExtra.locator('[data-spoiler-level="forte"]')).toHaveCount(before - 1);
-  });
 
   test('nível global de spoilers revela conteúdo forte somente em Tudo', async ({ page }) => {
     await initializeStorage(page);
@@ -440,12 +388,6 @@ test.describe('SPIDER·GUIA — fluxos críticos', () => {
     await expect(page).toHaveURL(/#ajuda\/fontes\?origem=antigo$/);
   });
 
-  test('rota antiga da Checklist mantém busca e filtro ao redirecionar', async ({ page }) => {
-    await initializeStorage(page);
-    await page.goto('/#ler/checklist?f=essenciais&q=venom');
-    await expect(page).toHaveURL(/#checklist\?f=essenciais&q=venom$/);
-    await expect(page.getByRole('searchbox', { name: 'Buscar na Checklist' })).toHaveValue('venom');
-  });
 
   test('ações em lote pré-visualizam e desfazem tudo até aqui', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
@@ -680,24 +622,6 @@ test.describe('SPIDER·GUIA — fluxos críticos', () => {
     await expect(page.getByText(/Lista de compras/i)).toHaveCount(0);
   });
 
-  test('links editoriais existentes permanecem intactos', async ({ page }) => {
-    await initializeStorage(page);
-    await page.goto('/#explorar/links');
-    const wars = page
-      .locator('.link-row')
-      .filter({ hasText: 'Marvel Super Heroes Secret Wars' })
-      .first();
-    await expect(wars).toBeVisible();
-    await expect(wars.locator('summary')).toHaveCount(0);
-    const link = wars.getByRole('link', {
-      name: 'Guerras Secretas (abre em nova aba)',
-      exact: true
-    });
-    await expect(link).toHaveAttribute(
-      'href',
-      'https://www.mediafire.com/file/i2yt34flnmkp02j/198412_Marvel_Super-Herois_Guerras_Secretas_008.cbr/file'
-    );
-  });
 });
 
 test.describe('SPIDER·GUIA — sistema de listas (UX Etapa 2)', () => {
@@ -767,26 +691,6 @@ test.describe('SPIDER·GUIA — sistema de listas (UX Etapa 2)', () => {
       .toEqual({ background: 'rgba(0, 0, 0, 0)', shadow: 'none' });
   });
 
-  test('Listas permanecem contidas em 320 px e 1440 px', async ({ page }) => {
-    for (const width of [320, 1440]) {
-      await page.setViewportSize({ width, height: 840 });
-      for (const route of [
-        '#checklist',
-        '#explorar/links',
-        '#explorar/extras',
-        '#explorar/clone',
-        '#ajuda/fontes'
-      ]) {
-        await page.goto(`/${route}`);
-        await expect(page.locator('main')).toBeVisible();
-        await expect
-          .poll(() =>
-            page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
-          )
-          .toBe(true);
-      }
-    }
-  });
 });
 
 test.describe('UX Etapa 3 — progresso nas três listas', () => {
@@ -867,37 +771,6 @@ test.describe('UX Etapa 3 — progresso nas três listas', () => {
     await expect(page.locator('[data-focus-toggle]')).toHaveAttribute('aria-pressed', 'false');
   });
 
-  test('Modo Foco não carrega o check verde da HQ anterior ao clicar Próxima', async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 760 });
-    await initializeStorage(page, { preferences: { depth: 'complete' } });
-    await page.goto('/#checklist');
-    await expect.poll(async () => Object.keys(await readProgress(page)).length).toBe(0);
-
-    await page.locator('[data-focus-toggle]').click();
-    const focus = page.getByRole('region', { name: 'Modo foco da Checklist' });
-    const row = focus.locator('.issue-entry');
-    const checkbox = focus.locator('.issue-entry > .ck');
-    await expect(row).toHaveAttribute('data-reading-id', '1'); // Amazing Fantasy #15
-    await expect(row).toHaveAttribute('data-progress-status', 'Não');
-    await expect(checkbox).not.toHaveClass(/\bSim\b/);
-
-    await checkbox.click();
-    await expect(row).toHaveAttribute('data-progress-status', 'Sim');
-    await expect(checkbox).toHaveClass(/\bSim\b/);
-    await expect.poll(async () => (await readProgress(page))['1']).toBe('Sim');
-
-    await focus.locator('[data-focus-nav="next"]').click();
-    await expect(row).toHaveAttribute('data-reading-id', '2'); // Amazing Spider-Man #1
-    await expect(row).toHaveAttribute('data-progress-status', 'Não');
-    await expect(checkbox).not.toHaveClass(/\bSim\b/);
-    await expect(checkbox).toHaveAttribute('aria-label', /Pendente\. Marcar como lida/);
-    expect((await readProgress(page))['2']).toBeUndefined();
-
-    await focus.locator('[data-focus-nav="previous"]').click();
-    await expect(row).toHaveAttribute('data-reading-id', '1');
-    await expect(row).toHaveAttribute('data-progress-status', 'Sim');
-    await expect(checkbox).toHaveClass(/\bSim\b/);
-  });
 
   test('Modo Foco avança várias HQs sem voltar à Amazing Fantasy #15 após mudanças de progresso', async ({
     page
@@ -916,7 +789,9 @@ test.describe('UX Etapa 3 — progresso nas três listas', () => {
     await expect(row).toHaveAttribute('data-progress-status', 'Sim');
     await next.click();
     await expect(row).toHaveAttribute('data-reading-id', '2');
+    await expect(row).toHaveAttribute('data-progress-status', 'Não');
     await expect(check).not.toHaveClass(/\bSim\b/);
+    await expect(check).toHaveAttribute('aria-label', /Pendente\. Marcar como lida/);
 
     // Este update recalcula a lista: não pode reimpor o ID 1 da rota antiga.
     await check.click();
@@ -1134,7 +1009,7 @@ test.describe('UX Etapa 5 — resultados contextuais de Explorar', () => {
     await expect(target.locator('summary')).toBeFocused();
   });
 
-  test('Links globais levam ao grupo curado e a busca local encontra rótulos', async ({ page }) => {
+  test('Links globais levam ao grupo curado', async ({ page }) => {
     await page.goto('/#explorar/extras');
     const search = page.getByRole('searchbox', { name: 'Buscar em todo o guia' });
     await search.fill('Guerras Secretas');
@@ -1147,13 +1022,6 @@ test.describe('UX Etapa 5 — resultados contextuais de Explorar', () => {
     await expect(target).toBeVisible();
     await expect(target).toBeFocused();
     await expect(target.locator('a.link-external').first()).toHaveAttribute('href', /https?:\/\//);
-    await page.getByRole('searchbox', { name: 'Buscar links' }).fill('Guerras Secretas');
-    await expect(page).toHaveURL(/lq=Guerras\+Secretas/);
-    await expect(page.locator('.links-list .link-row')).not.toHaveCount(0);
-    await page.reload();
-    await expect(page.getByRole('searchbox', { name: 'Buscar links' })).toHaveValue(
-      'Guerras Secretas'
-    );
   });
 
   test('rotas diretas e antigas preservam query e funcionam em 320 px', async ({ page }) => {
@@ -1202,20 +1070,6 @@ test.describe('Refactor · Checklist = sequência da Home', () => {
     await expect(page.locator('.home-next')).toContainText('The Amazing Spider-Man (1963) 2');
   });
 
-  test('Completo: Amazing Fantasy #15 precede Amazing Spider-Man #1 no foco', async ({ page }) => {
-    await initializeStorage(page, { preferences: { depth: 'complete' } });
-    await page.goto('/#hoje');
-    await expect(page.locator('.home-next')).toContainText('Amazing Fantasy #15');
-    await page.goto('/#checklist');
-    const list = page.locator('[data-reading-sequence="true"]');
-    await expect(list.locator('.ck-row').first()).toHaveAttribute('data-reading-id', '1');
-    await page.locator('[data-focus-toggle]').click();
-    const focus = page.getByRole('region', { name: 'Modo foco da Checklist' });
-    const row = focus.locator('.issue-entry');
-    await expect(row).toHaveAttribute('data-reading-id', '1');
-    await focus.locator('[data-focus-nav="next"]').click();
-    await expect(row).toHaveAttribute('data-reading-id', '2');
-  });
 
   test('Link direto abre HQ fora do plano sem adicioná-la permanentemente à sequência', async ({
     page

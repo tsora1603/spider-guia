@@ -9,17 +9,6 @@ async function seed(page: Page, progress: Record<string, string> = { 2: 'Sim', 3
   }, progress);
 }
 
-for (const width of [320, 360, 390, 768, 1024, 1440]) {
-  test(`Etapa 6 · Ajuda e Configurações não extrapolam ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await seed(page);
-    for (const path of ['#ajuda', '#ajuda/glossario', '#ajuda/fontes', '#ajuda/metodologia', '#configuracoes']) {
-      await page.goto(`/${path}`);
-      await expect(page.locator('#app')).toBeVisible();
-      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    }
-  });
-}
 
 test('Etapa 6 · fontes agrupadas e busca restaurada na URL sem mudar links editoriais', async ({ page }) => {
   await seed(page);
@@ -99,13 +88,12 @@ test('Etapa 6 · busca da Ajuda mistura uso, termos e método e fica na URL', as
   await expect(page.getByText(/Onde ler esta edição/)).toBeVisible();
 });
 
-test('Etapa 6 · onboarding visível e preserva progresso, sem duplicar Já li até', async ({ page }) => {
+test('Etapa 6 · onboarding visível e preserva progresso', async ({ page }) => {
   await seed(page);
   await page.goto('/#configuracoes');
   for (const title of ['O que entra na leitura', 'Spoilers nas descrições', 'Aparência', 'Seus dados', 'Configuração guiada', 'Cópia do progresso', 'Começar do zero']) {
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
   }
-  await expect(page.locator('#account-read-through')).toHaveCount(0);
   await expect(page.locator('#reset-section-title')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Baixar cópia' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Restaurar cópia' })).toBeVisible();

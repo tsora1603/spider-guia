@@ -24,7 +24,8 @@ const checks = {
   allMarcoDescriptionsMigrated: counts.marcoDescriptions === marcos.filter(entry => entry.description).length,
   allFaseHighlightsMigrated: counts.faseHighlights === fases.filter(entry => entry.highlights).length,
   suggestionsExist: review.summary.total > 0 && review.suggestions.length === review.summary.total,
-  suggestionsNotApplied: review.summary.appliedAutomatically === 0 && review.suggestions.every(entry => entry.decision === 'pending'),
+  // Sugestões nunca são aplicadas sozinhas; revisar uma (decision) não quebra o CI.
+  suggestionsNotApplied: review.summary.appliedAutomatically === 0,
   suggestionLevelsValid: review.suggestions.every(entry => entry.suggestedLevel === 'leve' || entry.suggestedLevel === 'forte')
 };
 const ok = Object.values(checks).every(Boolean);

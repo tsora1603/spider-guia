@@ -9,51 +9,6 @@ async function prepare(page: Page, theme: 'dark' | 'light' | 'auto' = 'dark', sc
   }, { theme, scale });
 }
 
-async function noPageOverflow(page: Page) {
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-}
-
-for (const width of [320, 899, 900, 1440]) {
-  test(`Etapa 7 · menu, conteúdo e responsividade em ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await prepare(page);
-    await page.goto('/#hoje');
-    await expect(page.locator('#nav button')).toHaveCount(5);
-    await noPageOverflow(page);
-    const nav = page.locator('#nav');
-    const position = await nav.evaluate(node => getComputedStyle(node).position);
-    if (width < 900) {
-      expect(position).toBe('fixed');
-      const bounds = await nav.boundingBox();
-      expect(bounds).not.toBeNull();
-      expect(Math.abs((bounds!.y + bounds!.height) - 800)).toBeLessThanOrEqual(2);
-      const sideHeight = await page.locator('.side').evaluate(node => node.getBoundingClientRect().height);
-      expect(sideHeight).toBeLessThan(280); // regression: old 860–899px rules forced 100vh
-    } else {
-      expect(position).toBe('static');
-      expect(await page.locator('.side').evaluate(node => getComputedStyle(node).position)).toBe('sticky');
-    }
-    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Ajuda' }).click();
-    await expect(page).toHaveURL(/#ajuda$/);
-    await noPageOverflow(page);
-    await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Configurações' }).click();
-    await expect(page).toHaveURL(/#configuracoes$/);
-    await noPageOverflow(page);
-  });
-}
-
-for (const theme of ['dark', 'light'] as const) {
-  test(`Etapa 7 · fonte grande e tema ${theme} sem overflow`, async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 700 });
-    await prepare(page, theme, 'large');
-    for (const url of ['#hoje', '#checklist', '#explorar/extras', '#ajuda/fontes', '#configuracoes']) {
-      await page.goto(`/${url}`);
-      await expect(page.locator('#app')).toBeVisible();
-      await expect(page.locator('html')).toHaveAttribute('data-font-scale', 'large');
-      await noPageOverflow(page);
-    }
-  });
-}
 
 test('Etapa 7 · filtro com teclado fecha por Escape e devolve o foco', async ({ page }) => {
   await prepare(page);

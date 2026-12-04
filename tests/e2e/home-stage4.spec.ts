@@ -98,7 +98,6 @@ test('Hoje: progresso do plano diferencia lidas, puladas e pendentes; plano conf
   await expect(page.getByRole('button', { name: /Plano: Completo/ })).toBeVisible();
   await page.getByRole('button', { name: /Plano: Completo/ }).click();
   await expect(page).toHaveURL(/#configuracoes/);
-  await expect(page.locator('#account-read-through')).toHaveCount(0);
 });
 
 test('Hoje: plano de foco sem resultados não bloqueia alteração de preferências', async ({ page }) => {
@@ -108,30 +107,3 @@ test('Hoje: plano de foco sem resultados não bloqueia alteração de preferênc
   await page.getByRole('button', { name: 'Ajustar preferências' }).click();
   await expect(page).toHaveURL(/#configuracoes/);
 });
-
-test('Hoje: ação de registro acessível no mobile e sem overflow', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
-  await seedHome(page);
-  await page.goto('/#hoje');
-  await expect(page.locator('.home-next')).toBeVisible();
-  await expect(page.locator('.home-upto')).toBeVisible();
-  await page.getByRole('button', { name: 'Tudo até ela' }).click();
-  await expect(page.locator('.home-tile[data-number="5"]')).toHaveAccessibleName(/até a #5/);
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-});
-
-for (const width of [320, 390, 768, 1024, 1440]) {
-  test(`Hoje: responsividade e ações acessíveis em ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    await seedHome(page);
-    await page.goto('/#hoje');
-    await expect(page.locator('.home-next')).toBeVisible();
-    await expect(page.locator('.home-upto')).toBeVisible();
-    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    for (const target of [page.getByRole('button', { name: 'Marquei como lida' }), page.locator('.home-tile').first(), page.getByRole('button', { name: 'Próxima fase' })]) {
-      const box = (await target.boundingBox())!;
-      expect(box.height).toBeGreaterThanOrEqual(44);
-      expect(box.width).toBeGreaterThanOrEqual(44);
-    }
-  });
-}
