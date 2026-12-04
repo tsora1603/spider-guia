@@ -83,7 +83,9 @@ for (const theme of ['dark', 'light']) {
     ['botão primário', '--on-solid', '--primary'],
     ['success', '--success-text', '--surface-1'],
     ['warning', '--warning-text', '--warning-surface'],
-    ['danger', '--danger-text', '--danger-surface']
+    ['danger', '--danger-text', '--danger-surface'],
+    ['rótulo de spoiler', '--spoiler-label', '--spoiler-surface'],
+    ['rótulo de spoiler leve', '--spoiler-label', '--spoiler-surface-soft']
   ];
   if (theme === 'light') roles.push(['seleção', '--accent', '--selection-surface']);
   for (const [name, fg, bg] of roles) {
