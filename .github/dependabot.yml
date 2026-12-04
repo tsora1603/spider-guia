@@ -9,6 +9,15 @@ updates:
       minor-and-patch:
         patterns: ['*']
         update-types: [minor, patch]
+    ignore:
+      # Os tipos acompanham o Node do projeto (.nvmrc e workflows: 24).
+      # Remova ao migrar o Node.
+      - dependency-name: '@types/node'
+        versions: ['>=25.0.0']
+      # TypeScript 7 ainda não é aceito pelo typescript-eslint e não expõe a API
+      # usada por scripts/check-module-boundaries.mjs.
+      - dependency-name: 'typescript'
+        versions: ['>=7.0.0']
   - package-ecosystem: github-actions
     directory: /
     schedule:
