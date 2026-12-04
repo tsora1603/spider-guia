@@ -830,10 +830,13 @@ test.describe('UX Etapa 3 — progresso nas três listas', () => {
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     const focus = page.getByRole('region', { name: 'Modo foco da Checklist' });
     const first = await focus.locator('.issue-entry').getAttribute('data-reading-id');
+    // J aciona "Próxima"; sob carga o botão ainda pode estar desativado logo após abrir o foco.
+    await expect(focus.locator('[data-focus-nav="next"]')).toBeEnabled();
     await page.keyboard.press('j');
     await expect
       .poll(() => focus.locator('.issue-entry').getAttribute('data-reading-id'))
       .not.toBe(first);
+    await expect(focus.locator('[data-focus-nav="previous"]')).toBeEnabled();
     await page.keyboard.press('k');
     await expect
       .poll(() => focus.locator('.issue-entry').getAttribute('data-reading-id'))

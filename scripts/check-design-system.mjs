@@ -25,13 +25,17 @@ for (const file of sourceFiles) {
     fail(`${file} contém estilo inline`);
   if (
     file.endsWith('.css') &&
-    file !== 'src/design-system.css' &&
+    file !== 'src/styles/tokens.css' &&
     /#[0-9a-f]{3,8}\b/i.test(text.replace(/%23[0-9a-f]{6}/gi, ''))
   )
     fail(`${file} contém cor literal fora dos tokens`);
 }
 
-const css = read('src/design-system.css');
+const css = read('src/styles/tokens.css');
+const allCss = sourceFiles
+  .filter((file) => file.endsWith('.css'))
+  .map(read)
+  .join('\n');
 for (const token of [
   '--space-1',
   '--font-body',
@@ -44,11 +48,12 @@ for (const token of [
 ]) {
   if (!css.includes(token)) fail(`token obrigatório ausente: ${token}`);
 }
-if (!css.includes('[data-theme="dark"]') || !css.includes('[data-theme="light"]'))
+const hasAttr = (name, value) => new RegExp(`\\[${name}=["']${value}["']\\]`).test(css);
+if (!hasAttr('data-theme', 'dark') || !hasAttr('data-theme', 'light'))
   fail('temas claro/escuro não declarados');
-if (!css.includes('[data-font-scale="compact"]') || !css.includes('[data-font-scale="large"]'))
+if (!hasAttr('data-font-scale', 'compact') || !hasAttr('data-font-scale', 'large'))
   fail('escala tipográfica não declarada');
-if (!css.includes(':focus-visible')) fail('foco visível global ausente');
+if (!allCss.includes(':focus-visible')) fail('foco visível global ausente');
 if (!/--target-min:\s*2\.75rem/.test(css)) fail('alvo mínimo de 44 px não está formalizado');
 
 const hexToRgb = (hex) => {
@@ -73,7 +78,7 @@ const declarations = (block) =>
 const base = declarations(css.match(/:root\s*\{([^}]+)\}/)[1]);
 const pairs = [];
 for (const theme of ['dark', 'light']) {
-  const block = css.match(new RegExp(`\\[data-theme="${theme}"\\]\\s*\\{([^}]+)\\}`));
+  const block = css.match(new RegExp(`\\[data-theme=["']${theme}["']\\]\\s*\\{([^}]+)\\}`));
   if (!block) throw new Error(`Tema ausente: ${theme}`);
   const tokens = { ...base, ...declarations(block[1]) };
   const roles = [

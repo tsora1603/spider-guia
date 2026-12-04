@@ -1,5 +1,4 @@
-import './styles.css';
-import './design-system.css';
+import './styles/index.css';
 import { render } from 'preact';
 import { App } from './views/App';
 import { initializeRuntime } from './runtime/controller';

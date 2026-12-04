@@ -24,7 +24,7 @@ Abra o endereço exibido pelo Vite, normalmente `http://localhost:5173`. Encerre
 | Adicionar ou corrigir links | `data/src/editorial/links.json`                                   |
 | HQs e ordem de leitura      | `data/src/catalog/`                                               |
 | Extras e Saga do Clone      | `data/src/editorial/extras.json`, `data/src/editorial/clone.json` |
-| Interface e estilos         | `src/`, `src/design-system.css`, `src/styles.css`                 |
+| Interface e estilos         | `src/`, `src/styles/` (tokens em `src/styles/tokens.css`)         |
 | Supabase e opções do site   | `public/config.js`                                                |
 
 Edite as fontes; os arquivos gerados são reconstruídos por `npm run data:build`. Para publicar uma cópia própria, revise `public/config.js` conforme o guia de hospedagem.

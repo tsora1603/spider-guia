@@ -1,0 +1,12 @@
+/* Ordem de carregamento: cada arquivo pode sobrepor os anteriores. */
+@import './tokens.css';
+@import './base.css';
+@import './layout.css';
+@import './components.css';
+@import './dialogs.css';
+@import './home.css';
+@import './checklist.css';
+@import './explore.css';
+@import './help.css';
+@import './settings.css';
+@import './overrides.css';
