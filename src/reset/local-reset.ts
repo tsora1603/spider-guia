@@ -67,7 +67,7 @@ export async function resetThisDevice({ sync, disconnect }: LocalResetDependenci
     appState.checklistOpenItems.clear();
     appState.highlightedSource = null;
     appState.readingMode = 'ext';
-    appState.exploreSection = 'jornada';
+    appState.exploreSection = 'extras';
     appState.extrasFilter = 'rec';
     appState.helpSection = 'ajuda';
     appState.skipPending = null;

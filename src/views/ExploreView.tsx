@@ -1,11 +1,11 @@
 import { spoilerPlainText } from '../spoilers/model';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { cloneGuide, editorialExtras, milestones, normalizeText, checklistReadings as readings } from '../data/model';
+import { placedMilestones } from '../data/milestone-model';
 import { appState } from '../state/app-state';
 import { linksEnabled, router } from '../runtime/controller';
 import { Icon } from '../components/Icon';
 import { SpoilerText } from '../components/SpoilerText';
-import { JourneyView } from './JourneyView';
 import { CloneView, ExtrasView } from './ReadingView';
 import { LinksView, getEditorialLinkGroups } from './LinksView';
 import { ScreenState } from '../components/ScreenState';
@@ -17,10 +17,10 @@ import {
   extraAnchorKey
 } from './explore-navigation';
 
-type ExploreSection = 'jornada' | 'extras' | 'clone' | 'links';
+type ExploreSection = 'extras' | 'clone' | 'links';
 
+// Links não é aba: a página reúne os destinos de “Onde ler” e os resultados da busca.
 const SECTION_LABELS: Array<[ExploreSection, string]> = [
-  ['jornada', 'Jornada'],
   ['extras', 'Extras'],
   ['clone', 'Saga do Clone']
 ];
@@ -91,7 +91,7 @@ function GlobalSearch({ query }: { query: string }) {
       <div class="search-result-summary">
         <b>{total} resultados rápidos</b>
         <span class="mu sm">
-          Resultados da Checklist, Jornada, Extras, Saga do Clone${linksEnabled ? ' e Links' : ''}.
+          Resultados da Checklist, marcos da Jornada, Extras, Saga do Clone{linksEnabled ? ' e links' : ''}.
         </span>
       </div>
       {results.issueResults.length ? (
@@ -119,17 +119,15 @@ function GlobalSearch({ query }: { query: string }) {
       ) : null}
       {results.milestoneResults.length ? (
         <div class="search-result-group">
-          <h3>Jornada</h3>
+          <h3>Marcos da Jornada</h3>
           {results.milestoneResults.map((item: any) => (
             <button
               class="search-result"
               key={milestoneAnchorKey(item)}
-              onClick={(event) =>
-                router.navigate(
-                  exploreTarget('jornada', 'marco', milestones.indexOf(item)),
-                  event.currentTarget
-                )
-              }
+              onClick={(event) => {
+                const itemId = placedMilestones[milestones.indexOf(item)]?.itemId;
+                router.navigate(itemId != null ? `#checklist/hq/${itemId}` : '#checklist', event.currentTarget);
+              }}
             >
               <span>
                 <b>
@@ -239,12 +237,9 @@ export function ExploreView() {
     replaceExploreSearch(value);
     setQuery(value);
   };
-  const section = appState.exploreSection || 'jornada';
-  const sections = linksEnabled
-    ? [...SECTION_LABELS, ['links', 'Links'] as [ExploreSection, string]]
-    : SECTION_LABELS;
+  const section = appState.exploreSection || 'extras';
   const go = (next: ExploreSection, origin: HTMLElement) =>
-    router.navigate(next === 'jornada' ? '#explorar/jornada' : `#explorar/${next}`, origin);
+    router.navigate(`#explorar/${next}`, origin);
 
   return (
     <>
@@ -262,7 +257,7 @@ export function ExploreView() {
       ) : (
         <>
           <div class="seg explore-sections" aria-label="Seções de Explorar">
-            {sections.map(([value, label]) => (
+            {SECTION_LABELS.map(([value, label]) => (
               <button
                 type="button"
                 class={section === value ? 'on' : ''}
@@ -273,14 +268,12 @@ export function ExploreView() {
               </button>
             ))}
           </div>
-          {section === 'extras' ? (
-            <ExtrasView />
-          ) : section === 'clone' ? (
+          {section === 'clone' ? (
             <CloneView />
           ) : section === 'links' && linksEnabled ? (
             <LinksView />
           ) : (
-            <JourneyView />
+            <ExtrasView />
           )}
         </>
       )}

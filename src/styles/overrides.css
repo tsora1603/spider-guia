@@ -2,8 +2,7 @@
    arquivos anteriores. A ordem aqui é significativa; agrupadas pela área de origem. */
 
 /* components */
-.content-list > :first-child,
-.journey-list > :first-child {
+.content-list > :first-child {
   border-top: 0;
 }
 .disclosure-item {
@@ -78,12 +77,10 @@
   cursor: pointer;
   transition: border-color 0.15s;
 }
-:is(.journey-list, .links-list, .source-site-list, .glossary-grid, .content-list)
-  .disclosure-summary {
+:is(.links-list, .source-site-list, .glossary-grid, .content-list) .disclosure-summary {
   transition: background-color 0.15s;
 }
-:is(.journey-list, .links-list, .source-site-list, .glossary-grid, .content-list)
-  .disclosure-summary:hover {
+:is(.links-list, .source-site-list, .glossary-grid, .content-list) .disclosure-summary:hover {
   background: var(--surface-hover);
 }
 .ui-list {
@@ -340,21 +337,11 @@ a.lk,
   min-height: 32px;
   padding: 8px 0;
 }
-.clone-guide-step > summary {
-  padding: 14px 18px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
 .clone-guide-notes,
 .clone-guide-sources {
   margin-top: 18px;
 }
 @media (max-width: 600px) {
-  .clone-guide-step > summary {
-    padding: 12px;
-  }
 }
 
 /* help */
@@ -410,8 +397,7 @@ a.lk,
   .journey-phase .fh,
   .spoiler-level-control select,
   .home-extras > summary > .i,
-  :is(.journey-list, .links-list, .source-site-list, .glossary-grid, .content-list)
-    .disclosure-summary {
+  :is(.links-list, .source-site-list, .glossary-grid, .content-list) .disclosure-summary {
     transition: none;
   }
 }
@@ -719,13 +705,6 @@ input.s,
 /* base */
 :where(button, a, input, select, textarea, summary, [tabindex]):focus:not(:focus-visible) {
   outline: none;
-}
-
-/* explore */
-.clone-list .clone-guide-step {
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
 }
 
 /* settings */

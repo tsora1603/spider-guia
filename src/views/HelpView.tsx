@@ -111,7 +111,7 @@ function Guide() {
       <section class="card account-guide-card">
         <div class="lbl">Como usar</div>
         <h3>Um lugar para cada intenção</h3>
-        <p class="sm"><b>Hoje</b> respeita seu plano e mostra o próximo passo. <b>Checklist</b> acompanha {checklistReadings.length.toLocaleString('pt-BR')} leituras, incluindo os volumes Panini que substituem as HQs cobertas. <b>Explorar</b> reúne Jornada, Extras e Saga do Clone. <b>Configurações</b> reúne preferências e gerenciamento de dados.</p>
+        <p class="sm"><b>Hoje</b> respeita seu plano e mostra o próximo passo. <b>Checklist</b> acompanha {checklistReadings.length.toLocaleString('pt-BR')} leituras, incluindo os volumes Panini que substituem as HQs cobertas. As fases da Checklist trazem os marcos da Jornada em “Sobre esta fase”. <b>Explorar</b> reúne os Extras, o guia da Saga do Clone e a busca em todo o guia. <b>Configurações</b> reúne preferências e gerenciamento de dados.</p>
       </section>
       <section class="card account-guide-card">
         <div class="lbl">Peso da leitura</div>

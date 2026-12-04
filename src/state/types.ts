@@ -32,7 +32,7 @@ export interface AppState {
   checklistOpenItems: Set<number>;
   highlightedSource: number | null;
   readingMode: 'ext' | 'main' | 'clone';
-  exploreSection: 'jornada' | 'extras' | 'clone' | 'links';
+  exploreSection: 'extras' | 'clone' | 'links';
   extrasFilter: string;
   helpSection: 'ajuda' | 'glossario' | 'fontes' | 'metodologia';
   skipPending: number | null;

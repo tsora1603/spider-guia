@@ -29,9 +29,11 @@ for (const [index, title] of [
   [6, 'Harry Osborn vira Duende Verde']
 ] as const) {
   test(`${title}: forte e oculto por padrão, inclusive em Leve`, async ({ page }) => {
+    // Links antigos da Jornada abrem a edição do marco na Checklist.
     await page.goto(`/#explorar/jornada?marco=${index}`);
-    const card = page.locator(`#explore-milestone-${index}`);
-    const heading = card.locator('.milestone-title');
+    await expect(page).toHaveURL(/#checklist\/hq\/\d+$/);
+    const card = page.locator('.ck-detail .ck-detail-milestone');
+    const heading = card.locator('.ck-detail-milestone-title');
     const hidden = heading.getByRole('button', { name: 'Revelar spoiler forte' });
     await expect(hidden).toBeVisible();
     await expect(heading.getByText(title, { exact: true })).toBeHidden();
@@ -59,11 +61,11 @@ for (const [index, title] of [
 test('busca encontra título protegido; revelar não aciona a navegação do resultado', async ({
   page
 }) => {
-  await page.goto('/#explorar/jornada');
+  await page.goto('/#explorar/extras');
   await page.getByRole('searchbox', { name: 'Buscar em todo o guia' }).fill('Harry Osborn');
   const result = page
     .locator('.search-result-group')
-    .filter({ has: page.getByRole('heading', { name: 'Jornada', exact: true }) })
+    .filter({ has: page.getByRole('heading', { name: 'Marcos da Jornada', exact: true }) })
     .locator('.search-result')
     .first();
   await expect(result).toContainText('1974');
@@ -74,7 +76,7 @@ test('busca encontra título protegido; revelar não aciona a navegação do res
   await expect(result.getByText('Harry Osborn vira Duende Verde')).toBeVisible();
   await result.click();
   await expect(
-    page.locator('[data-explore-target="marco"] .milestone-title [data-spoiler-level="forte"]')
+    page.locator('.ck-detail .ck-detail-milestone-title [data-spoiler-level="forte"]')
   ).toBeVisible();
 });
 

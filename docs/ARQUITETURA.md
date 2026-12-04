@@ -37,7 +37,7 @@ Os arquivos do catálogo são listados em `data/src/manifest.json`. Os arquivos 
 | Extra           | `{ "kind": "extra", "id": 30 }`                                   | `n` de `extras.json`                        |
 | Arco do Clone   | `{ "kind": "cloneArc", "id": "saga-do-clone-original-1975" }`     | `arcId` de `clone.json`                     |
 
-Confirme a correspondência antes de usar os exemplos. Números de edição não são IDs. Sem `targets`, o grupo precisa de `coverage` e aparece somente na aba Links. `extraTarget` em um destino substitui a ficha associada; `null` a suprime. Títulos e coberturas não criam vínculos automaticamente.
+Confirme a correspondência antes de usar os exemplos. Números de edição não são IDs. Sem `targets`, o grupo precisa de `coverage` e aparece somente na página de Links (`#explorar/links`) e na busca de Explorar. `extraTarget` em um destino substitui a ficha associada; `null` a suprime. Títulos e coberturas não criam vínculos automaticamente.
 
 Volumes Panini exigem um alvo `items` com o `checklistId` do volume exato. Links das HQs americanas ou dos arcos não ativam o botão do encadernado; sem destino próprio, ele mostra **Sem link**.
 
@@ -73,11 +73,12 @@ Volumes têm marcações próprias; HQs antigas não os concluem automaticamente
 | ------------------------------------------------------------------- | ------------------------------------------------ |
 | `#hoje`                                                             | Próxima leitura, “Em seguida”, progresso e grade |
 | `#checklist`, `#checklist/hq/:id`                                   | Lista ou leitura específica                      |
-| `#explorar/jornada`, `extras`, `clone`, `links`                     | Seções de Explorar; cada nome segue `#explorar/` |
+| `#explorar/extras`, `#explorar/clone`                               | Abas de Explorar                                 |
+| `#explorar/links`                                                   | Destino de “Onde ler” e da busca; não é aba      |
 | `#ajuda`, `#ajuda/glossario`, `#ajuda/fontes`, `#ajuda/metodologia` | Ajuda                                            |
 | `#configuracoes`                                                    | Plano, aparência, conta e dados                  |
 
-Preserve aliases antigos como `#inicio`, `#ler/*` e `#conta/*`. Testes de lógica ficam em `tests/unit/`, de interface em `tests/e2e/` e de hospedagem em `tests/hosting/`.
+Preserve aliases antigos como `#inicio`, `#ler/*` e `#conta/*`. A antiga Jornada (`#jornada`, `#explorar/jornada`) abre a Checklist; com `?marco=`, o roteador troca o endereço pela edição em que o marco começa (`src/data/milestone-model.ts`). Testes de lógica ficam em `tests/unit/`, de interface em `tests/e2e/` e de hospedagem em `tests/hosting/`.
 
 ## Compatibilidades ainda em uso
 
@@ -86,6 +87,6 @@ Preserve aliases antigos como `#inicio`, `#ler/*` e `#conta/*`. Testes de lógic
 - `setup.sql` continua como etapa inicial do banco; aplique depois a migração de `supabase/migrations/`. O cliente exige as RPCs do protocolo protegido, sem fallback para escrita direta. Consulte [Supabase](SUPABASE-E-SEGURANCA.md).
 - `data.js`, `generated-data.json`, `public/validator.js` e os baselines editoriais continuam servindo à validação/compatibilidade. O catálogo completo não é importado pelo bundle inicial; o validador global ainda é carregado pelo HTML e usado com `?debug=1`.
 - `data/src/pular.json` também segue no contrato gerado/validador, embora não tenha tela própria.
-- O controlador mantém a fachada de exports; `FilterDropdown` controla os filtros dos Extras em Preact; a Checklist usa botões segmentados e agrupa as leituras pelas fases da Jornada (`assignJourneyPhases`), com renderização preguiçosa por fase.
+- O controlador mantém a fachada de exports; `FilterDropdown` controla os filtros dos Extras em Preact; a Checklist usa botões segmentados e agrupa as leituras pelas fases da Jornada (`assignJourneyPhases`), com “Sobre esta fase” (criadores, destaques e marcos, que ficavam na antiga aba Jornada) e renderização preguiçosa por fase.
 
 A cobertura #1–#1000 continua sendo um contrato editorial validado no build. Os limites da interface e das ações derivam do índice em `src/data/historical-range.mjs`. Volumes declaram `publication: { series, issue }` junto a `checklistId` em `clone.json`; a Checklist usa esses campos, preservando os IDs. Links vêm de `links.json`.

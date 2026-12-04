@@ -1,12 +1,11 @@
 import { appState } from '../state/app-state';
 
 export type ChecklistFilter = '' | 'Não' | 'Sim' | 'Pulei' | 'ess';
-export type ExploreSection = 'jornada' | 'extras' | 'clone' | 'links';
+export type ExploreSection = 'extras' | 'clone' | 'links';
 export type HelpSection = 'ajuda' | 'glossario' | 'fontes' | 'metodologia';
 export type RouteName =
   | 'hoje'
   | 'checklist'
-  | 'explorar-jornada'
   | 'explorar-extras'
   | 'explorar-clone'
   | 'explorar-links'
@@ -46,7 +45,6 @@ const filterFromUrl: Record<string, ChecklistFilter> = {
 const canonicalRoutes: Record<string, Omit<RouteState, 'checklistFilter' | 'checklistQuery' | 'routeQuery'>> = {
   '#hoje': { name: 'hoje', tab: 'Hoje' },
   '#checklist': { name: 'checklist', tab: 'Checklist', readingMode: 'main' },
-  '#explorar/jornada': { name: 'explorar-jornada', tab: 'Explorar', exploreSection: 'jornada' },
   '#explorar/extras': { name: 'explorar-extras', tab: 'Explorar', exploreSection: 'extras', readingMode: 'ext' },
   '#explorar/clone': { name: 'explorar-clone', tab: 'Explorar', exploreSection: 'clone', readingMode: 'clone' },
   '#explorar/links': { name: 'explorar-links', tab: 'Explorar', exploreSection: 'links' },
@@ -64,7 +62,7 @@ export const LEGACY_ROUTE_MAP: Readonly<Record<string, string>> = {
   '#ler/checklist': '#checklist',
   '#ler/extras': '#explorar/extras',
   '#ler/clone': '#explorar/clone',
-  '#jornada': '#explorar/jornada',
+  '#jornada': '#checklist',
   '#links': '#explorar/links',
   '#mais': '#configuracoes',
   '#mais/guia': '#configuracoes',
@@ -82,7 +80,9 @@ export const LEGACY_ROUTE_MAP: Readonly<Record<string, string>> = {
 
 const routeAliases: Readonly<Record<string, string>> = {
   ...LEGACY_ROUTE_MAP,
-  '#explorar': '#explorar/jornada',
+  '#explorar': '#explorar/extras',
+  // A Jornada virou o “Sobre esta fase” da Checklist; `?marco=` abre a edição do marco.
+  '#explorar/jornada': '#checklist',
   '#ajuda/guia': '#ajuda',
   '#ajuda/como-usar': '#ajuda'
 };
@@ -116,7 +116,7 @@ export function parseHash(hash: string, linksEnabled: boolean): RouteState {
   }
 
   const mappedPath = routeAliases[rawPath] || rawPath;
-  const safePath = mappedPath === '#explorar/links' && !linksEnabled ? '#explorar/jornada' : mappedPath;
+  const safePath = mappedPath === '#explorar/links' && !linksEnabled ? '#explorar/extras' : mappedPath;
   const base = canonicalRoutes[safePath];
   if (!base) return { ...canonicalRoutes['#hoje'] };
   if (base.name === 'checklist') return checklistState(base, params);
@@ -148,6 +148,8 @@ export interface RouterOptions {
   apply(route: RouteState, scroll: boolean): void;
   onInvalidItem?(id: number): void;
   itemExists?(id: number): boolean;
+  /** Leitura da Checklist em que começa o marco `?marco=` (chave editorial ou índice antigo). */
+  resolveMilestone?(key: string): number | null;
 }
 
 export function createRouter(options: RouterOptions) {
@@ -156,6 +158,17 @@ export function createRouter(options: RouterOptions) {
   let currentRoute: RouteState | null = null;
 
   const commit = (route: RouteState, scroll = true) => {
+    const routeParams = new URLSearchParams(route.routeQuery || '');
+    const milestoneKey = route.name === 'checklist' ? routeParams.get('marco') : null;
+    if (milestoneKey !== null) {
+      routeParams.delete('marco');
+      const itemId = options.resolveMilestone?.(milestoneKey) ?? null;
+      route =
+        itemId != null
+          ? { name: 'hq', tab: 'Checklist', readingMode: 'main', itemId, routeQuery: routeParams.toString() }
+          : { ...route, routeQuery: routeParams.toString() };
+      history.replaceState(history.state, '', routeToHash(route));
+    }
     if (route.name === 'hq' && route.itemId != null && options.itemExists && !options.itemExists(route.itemId)) {
       options.onInvalidItem?.(route.itemId);
       route = { ...canonicalRoutes['#checklist'], checklistFilter: '', checklistQuery: '' } as RouteState;
@@ -205,8 +218,10 @@ export function createRouter(options: RouterOptions) {
     let hash = '#hoje';
     if (target === 'Checklist' || target === 'Ler') {
       hash = '#checklist';
-    } else if (target === 'Explorar' || target === 'Jornada') {
-      hash = '#explorar/jornada';
+    } else if (target === 'Explorar') {
+      hash = '#explorar/extras';
+    } else if (target === 'Jornada') {
+      hash = '#checklist';
     } else if (target === 'Ajuda') {
       hash = '#ajuda';
     } else if (target === 'Configurações' || target === 'Conta' || target === 'Mais') {

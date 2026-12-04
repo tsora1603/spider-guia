@@ -3,10 +3,10 @@ import {
   extraDetailsById,
   extraEditorialByItemId,
   itemsById,
-  milestones,
   type Reading
 } from '../data/model';
 import { useReadingDetails } from '../data/hooks';
+import { milestoneForItem } from '../data/milestone-model';
 import { useProgressStatus } from '../ui/hooks';
 import { requestStatus, router } from '../runtime/controller';
 import { bulkProgressUi } from '../progress/bulk-ui';
@@ -26,12 +26,6 @@ export const shortIssueLabel = (item: Pick<Reading, 'issue' | 'type'>) => {
   if (match) return match[0].startsWith('#') ? match[0] : `#${match[0]}`;
   return item.type === 'Principal' ? '' : 'Extra';
 };
-
-/** Marco da Jornada que começa nesta edição histórica, se houver. */
-export function milestoneStartingAt(number: number | null | undefined) {
-  if (number == null) return null;
-  return (milestones as any[]).find((milestone) => milestone.historicalStart === number) || null;
-}
 
 /**
  * Ficha completa de uma leitura da Checklist: o painel lateral no desktop e
@@ -63,7 +57,7 @@ export function ReadingDetail({
   // A ficha editorial completa de um Extra mora em Explorar > Extras: aqui só o atalho.
   const note = editorialExtra ? '' : noteFor(resolved);
   const detail = editorialExtra ? undefined : extraDetailsById[item.id];
-  const milestone = milestoneStartingAt(item.historicalNumber);
+  const milestone = milestoneForItem(item.id);
   const sources = item.sourceItemIds?.map((id) => itemsById[id]).filter(Boolean) || [];
   const statusClass =
     status === 'Sim' ? 'read' : status === 'Pulei' ? 'skipped' : isNext ? 'next' : 'pending';
@@ -108,7 +102,7 @@ export function ReadingDetail({
           <div class="ck-detail-label">
             <Icon name="trophy" size={16} /> Marco da jornada · {milestone.year}
           </div>
-          <b>
+          <b class="ck-detail-milestone-title">
             <SpoilerText text={milestone.title} />
           </b>
           <p class="sm">

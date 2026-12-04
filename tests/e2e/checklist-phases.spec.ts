@@ -218,3 +218,60 @@ test('a flag de Links oculta “Onde ler” na ficha', async ({ page }) => {
   await expect(detail(page)).toBeVisible();
   await expect(page.locator('.reading-links-cta')).toHaveCount(0);
 });
+
+test('“Sobre esta fase” traz criadores, marcos e leva à edição do marco', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#checklist');
+  const phase = page.locator('.ck-phase').first();
+  const about = phase.locator('.ck-phase-details');
+  await expect(about.locator('summary')).toContainText(/Sobre esta fase · \d+ marcos?/);
+  await about.locator('summary').click();
+  await expect(about).toContainText('Stan Lee e Steve Ditko');
+  const milestones = about.getByRole('list', { name: 'Marcos da fase Lee e Ditko' });
+  // Amazing Fantasy #15 não tem número histórico, mas é marco desta fase.
+  await expect(milestones.locator('.ck-milestone').first()).toContainText('Amazing Fantasy #15');
+  await milestones
+    .locator('.ck-milestone')
+    .filter({ hasText: 'O Mestre Planejador' })
+    .getByRole('button', { name: 'Ir à edição' })
+    .click();
+  await expect(page).toHaveURL(/#checklist\/hq\/32$/);
+  await expect(detail(page).locator('.ck-detail-milestone')).toContainText('O Mestre Planejador');
+});
+
+test('a fase da Saga do Clone aponta para o guia brasileiro', async ({ page }) => {
+  await page.goto('/#checklist/hq/1302');
+  const callout = page.locator('.ck-phase-callout');
+  await expect(callout).toHaveCount(1);
+  await expect(callout).toContainText('#394–#418');
+  await callout.getByRole('link', { name: 'Guia da Saga do Clone' }).click();
+  await expect(page).toHaveURL(/#explorar\/clone$/);
+  await expect(
+    page.getByRole('heading', { name: 'Guia brasileiro da Saga do Clone' })
+  ).toBeVisible();
+});
+
+test('Explorar tem só Extras e Saga do Clone; Jornada e Links seguem por outros caminhos', async ({
+  page
+}) => {
+  await page.goto('/#explorar');
+  await expect(page).toHaveURL(/#explorar\/extras$/);
+  const tabs = page.locator('.explore-sections button');
+  await expect(tabs).toHaveText(['Extras', 'Saga do Clone']);
+  await expect(page.locator('.extras-list .pill.go').first()).toHaveCSS(
+    'color',
+    await page.evaluate(() => {
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--success-text)';
+      document.body.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    })
+  );
+  await page.goto('/#explorar/jornada');
+  await expect(page).toHaveURL(/#checklist$/);
+  await page.goto('/#explorar/links');
+  await expect(page.locator('.links-list')).toBeVisible();
+  await expect(page.locator('.explore-sections [aria-pressed="true"]')).toHaveCount(0);
+});

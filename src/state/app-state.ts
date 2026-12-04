@@ -14,7 +14,7 @@ export const appState: AppState = {
   checklistOpenItems: new Set(),
   highlightedSource: null,
   readingMode: 'ext',
-  exploreSection: 'jornada',
+  exploreSection: 'extras',
   extrasFilter: 'rec',
   helpSection: 'ajuda',
   skipPending: null,

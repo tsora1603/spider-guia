@@ -175,12 +175,12 @@ function HomeNext({
               class="btn g home-continue-button"
               onClick={(event) =>
                 router.navigate(
-                  skipped ? '#checklist?f=puladas' : '#explorar/jornada',
+                  skipped ? '#checklist?f=puladas' : '#checklist',
                   event.currentTarget
                 )
               }
             >
-              {skipped ? 'Revisar leituras puladas' : 'Revisitar a jornada'}
+              {skipped ? 'Revisar leituras puladas' : 'Rever as fases na Checklist'}
             </button>
           </div>
         </div>
@@ -436,9 +436,9 @@ export function HomeView() {
             </div>
             <button
               class="home-text-action"
-              onClick={(event) => router.navigate('#explorar/jornada', event.currentTarget)}
+              onClick={(event) => router.navigate('#checklist', event.currentTarget)}
             >
-              Ver jornada completa <span aria-hidden="true">→</span>
+              Ver fases na Checklist <span aria-hidden="true">→</span>
             </button>
           </div>
           <div class="home-journey-rows">

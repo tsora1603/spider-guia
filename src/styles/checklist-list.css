@@ -563,3 +563,89 @@ main[data-tab='Checklist'] {
     max-width: none;
   }
 }
+
+/* “Sobre esta fase”: o contexto da antiga Jornada, recolhido sob o cabeçalho. */
+.ck-phase-about {
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-1);
+}
+.ck-phase-callout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--primary-tint);
+  color: var(--text-soft);
+  font-size: var(--text-sm);
+}
+.ck-phase-callout a {
+  font-weight: 700;
+}
+.ck-phase-details {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.ck-phase-details > summary {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 0;
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
+  color: var(--primary-strong);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+.ck-phase-details > summary:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -3px;
+}
+.ck-phase-details-count {
+  margin-left: 0.35em;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.ck-phase-details-body {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0 var(--space-4) var(--space-4);
+  line-height: var(--line-body);
+}
+.ck-phase-details-body p {
+  margin: 0;
+}
+.ck-milestones {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ck-milestone {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.ck-milestone-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ck-milestone-go {
+  margin-left: auto;
+  min-height: var(--target-min);
+}
+.checklist-view[data-layout='stack'] .ck-phase-callout,
+.checklist-view[data-layout='stack'] .ck-phase-details > summary,
+.checklist-view[data-layout='stack'] .ck-phase-details-body {
+  padding-inline: var(--space-3);
+}

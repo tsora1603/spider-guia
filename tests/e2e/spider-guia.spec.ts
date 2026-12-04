@@ -403,7 +403,7 @@ test.describe('SPIDER·GUIA — fluxos críticos', () => {
     await expect(page.getByText('Fontes documentais')).toBeVisible();
 
     await nav.getByRole('button', { name: 'Explorar', exact: true }).click();
-    await expect(page).toHaveURL(/#explorar\/jornada$/);
+    await expect(page).toHaveURL(/#explorar\/extras$/);
     const globalSearch = page.getByRole('searchbox', { name: 'Buscar em todo o guia' });
     await globalSearch.fill('Jean DeWolff');
     await expect(page.locator('.explore-search-results')).toContainText(/Jean DeWolff/i);
@@ -737,9 +737,7 @@ test.describe('SPIDER·GUIA — sistema de listas (UX Etapa 2)', () => {
     await expect(page.locator('.extras-list .extra-entry').first()).toBeVisible();
   });
 
-  test('Jornada, Links e Fontes não introduzem caixas internas escuras', async ({ page }) => {
-    await page.goto('/#explorar/jornada');
-    await expect(page.locator('.journey-body').first()).toBeVisible();
+  test('Links e Fontes não introduzem caixas internas escuras', async ({ page }) => {
     const backgrounds = async (selector: string) =>
       page
         .locator(selector)
@@ -748,9 +746,6 @@ test.describe('SPIDER·GUIA — sistema de listas (UX Etapa 2)', () => {
           const style = getComputedStyle(element);
           return { background: style.backgroundColor, shadow: style.boxShadow };
         });
-    await expect
-      .poll(() => backgrounds('.journey-body'))
-      .toEqual({ background: 'rgba(0, 0, 0, 0)', shadow: 'none' });
     await page.goto('/#explorar/links');
     await expect(page.locator('.links-list details')).toHaveCount(0);
     await expect
@@ -769,7 +764,7 @@ test.describe('SPIDER·GUIA — sistema de listas (UX Etapa 2)', () => {
       await page.setViewportSize({ width, height: 840 });
       for (const route of [
         '#checklist',
-        '#explorar/jornada',
+        '#explorar/links',
         '#explorar/extras',
         '#explorar/clone',
         '#ajuda/fontes'
@@ -965,18 +960,19 @@ test.describe('UX Etapa 3 — progresso nas três listas', () => {
     await expect(page.locator('.clone-guide-sources a.source-link')).not.toHaveCount(0);
     const step = base.locator('[data-clone-step="panini-saga-01"]');
     await expect(step).toContainText('Leia o volume inteiro');
-    await expect(base.locator('.reading-links-cta')).toHaveCount(configuredCloneSteps.length);
+    // No guia, um volume sem destino não mostra botão desabilitado.
+    await expect(base.locator('.reading-links-cta')).toHaveCount(
+      configuredCloneSteps.filter((volume) => configuredStepLinks(volume.id).length).length
+    );
     for (const volume of configuredCloneSteps) {
       const button = base.locator(`[data-clone-step="${volume.id}"] .reading-links-cta`);
       if (configuredStepLinks(volume.id).length) {
         await expect(button).toBeEnabled();
         await expect(button).toHaveText('Ler');
       } else {
-        await expect(button).toBeDisabled();
-        await expect(button).toHaveText('Sem link');
+        await expect(button).toHaveCount(0);
       }
     }
-    await expect(step.locator('.reading-links-cta')).toBeVisible();
     await step.locator('.clone-checklist > summary').click();
     const row = step.locator('.issue-entry').first();
     await expect(row.locator('.extra-editorial-status')).toHaveCount(0);
@@ -1000,7 +996,7 @@ test.describe('UX Etapa 3 — progresso nas três listas', () => {
     ).toBeVisible();
     await page.getByRole('button', { name: 'Voltar à leitura' }).click();
     await expect(page).toHaveURL(/#explorar\/clone\?passo=leitura-23$/);
-    await expect(page.locator('#clone-step-leitura-23')).toHaveAttribute('open', '');
+    await expect(page.locator('#clone-step-leitura-23')).toBeFocused();
   });
 
   test('Saga do Clone encontra revistas brasileiras na busca e abre o passo no mobile', async ({
@@ -1018,9 +1014,8 @@ test.describe('UX Etapa 3 — progresso nas três listas', () => {
     await result.click();
     await expect(page).toHaveURL(/#explorar\/clone\?passo=/);
     const target = page.locator('.clone-guide-step.is-targeted');
-    await expect(target).toHaveAttribute('open', '');
     await expect(target).toContainText('Sensational Spider-Man #0');
-    await expect(target.locator(':scope > summary')).toBeFocused();
+    await expect(target).toBeFocused();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth + 1
     );
@@ -1098,30 +1093,26 @@ test.describe('UX Etapa 5 — resultados contextuais de Explorar', () => {
     await initializeStorage(page);
   });
 
-  test('marco abre entrada exata, expande fase e volta à busca anterior', async ({ page }) => {
-    await page.goto('/#explorar/jornada');
+  test('marco abre a edição na Checklist e volta à busca anterior', async ({ page }) => {
+    await page.goto('/#explorar/extras');
     const search = page.getByRole('searchbox', { name: 'Buscar em todo o guia' });
     await search.fill('Mestre Planejador');
     const journeyResults = page
       .locator('.search-result-group')
-      .filter({ has: page.getByRole('heading', { name: 'Jornada' }) });
+      .filter({ has: page.getByRole('heading', { name: 'Marcos da Jornada' }) });
     await journeyResults.getByRole('button', { name: /Mestre Planejador/ }).click();
-    await expect(page).toHaveURL(/#explorar\/jornada\?marco=[a-z0-9-]+$/);
-    const target = page.locator('[data-explore-target="marco"]');
-    await expect(target).toBeVisible();
-    await expect(target).toContainText('Mestre Planejador');
-    await expect(target).toBeFocused();
-    await target.getByRole('button', { name: /Começar este intervalo na Checklist/ }).click();
-    await expect(page).toHaveURL(/#checklist\/hq\/\d+$/);
-    await page.goBack();
-    await expect(page.locator('[data-explore-target="marco"]')).toBeVisible();
+    await expect(page).toHaveURL(/#checklist\/hq\/32$/);
+    await expect(page.locator('#hq-32')).toBeFocused();
+    await expect(page.locator('.ck-detail .ck-detail-milestone')).toContainText(
+      'O Mestre Planejador'
+    );
     await page.goBack();
     await expect(search).toHaveValue('Mestre Planejador');
     await expect(page.locator('.explore-search-results')).toContainText('Mestre Planejador');
   });
 
   test('extra opcional é revelado mesmo se filtro inicial não permitir', async ({ page }) => {
-    await page.goto('/#explorar/jornada');
+    await page.goto('/#explorar/clone');
     const search = page.getByRole('searchbox', { name: 'Buscar em todo o guia' });
     await search.fill('The Amazing Spider-Man Annual #2');
     const extrasGroup = page
@@ -1136,7 +1127,7 @@ test.describe('UX Etapa 5 — resultados contextuais de Explorar', () => {
   });
 
   test('Links globais levam ao grupo curado e a busca local encontra rótulos', async ({ page }) => {
-    await page.goto('/#explorar/jornada');
+    await page.goto('/#explorar/extras');
     const search = page.getByRole('searchbox', { name: 'Buscar em todo o guia' });
     await search.fill('Guerras Secretas');
     const linksGroup = page
@@ -1160,8 +1151,8 @@ test.describe('UX Etapa 5 — resultados contextuais de Explorar', () => {
   test('rotas diretas e antigas preservam query e funcionam em 320 px', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 740 });
     await page.goto('/#jornada?marco=1&origem=antiga');
-    await expect(page).toHaveURL(/#explorar\/jornada\?marco=1&origem=antiga$/);
-    await expect(page.locator('#explore-milestone-1')).toBeVisible();
+    await expect(page).toHaveURL(/#checklist\/hq\/32\?origem=antiga$/);
+    await expect(page.locator('#hq-32')).toBeAttached();
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       .toBe(true);

@@ -113,6 +113,8 @@ export function CloneGuideLinksAction({
 }) {
   if (!linksEnabled) return null;
   const linkIds = linkTargetsForCloneStep(associations, { itemIds, arcIds, checklistId });
+  // No guia, um passo sem destino simplesmente não mostra o botão.
+  if (!linkIds.length) return null;
   return (
     <ReadingLinksButton
       linkIds={linkIds}

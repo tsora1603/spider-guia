@@ -1,24 +1,4 @@
-/* Explorar: Jornada, Extras, Saga do Clone, Links e busca. */
-.tl {
-  position: relative;
-  padding-left: 22px;
-  border-left: 3px solid var(--bd);
-  margin-left: 6px;
-}
-.tl .card {
-  position: relative;
-}
-.tl .card:before {
-  content: '';
-  position: absolute;
-  left: -33px;
-  top: 22px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--red);
-  border: 3px solid var(--bg);
-}
+/* Explorar: Extras, Saga do Clone, Links e busca. */
 a.lk {
   background: transparent;
   color: var(--link);
@@ -103,9 +83,6 @@ a.lk {
   margin: 0 0 8px;
   color: var(--fg);
 }
-.tl .card {
-  background: var(--cd2);
-}
 .extra-entry {
   border-left: 4px solid var(--bd);
 }
@@ -139,33 +116,6 @@ a.lk {
   margin: 0 16px;
   border-radius: var(--radius-pill);
 }
-.journey-phase .journey-body {
-  padding: 14px 16px 17px;
-  border-top: 1px solid var(--border-subtle);
-  background: transparent;
-}
-.journey-phase .journey-body > p {
-  margin: 0 0 10px;
-  overflow-wrap: anywhere;
-}
-.journey-phase .tl {
-  border: 0;
-  margin: 12px 0 0;
-  padding: 0;
-  display: block;
-}
-.journey-phase .tl .card {
-  border: 0;
-  border-top: 1px solid var(--border-subtle);
-  border-radius: 0;
-  margin: 0;
-  padding: 13px 0;
-  background: transparent;
-  box-shadow: none;
-}
-.journey-phase .tl .card:before {
-  display: none;
-}
 @media (max-width: 600px) {
   .journey-phase .fh {
     padding: 13px 12px;
@@ -173,9 +123,6 @@ a.lk {
   .journey-phase.is-open > .progress-bar {
     width: calc(100% - 24px);
     margin: 0 12px;
-  }
-  .journey-phase .journey-body {
-    padding: 13px 12px 14px;
   }
 }
 .links-toolbar {
@@ -369,7 +316,6 @@ a.lk {
 .clone-context {
   margin-bottom: 10px;
 }
-.journey-list .editorial-anchor:focus-visible,
 .extras-list .editorial-anchor:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: -2px;
@@ -443,19 +389,8 @@ a.lk {
   gap: 10px;
   margin: 0 0 12px;
 }
-.clone-guide-step > summary .row-head {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
 .clone-step-number {
   color: var(--mu);
-}
-.clone-step-body {
-  padding: 0 18px 16px;
-}
-.clone-step-body p {
-  line-height: 1.6;
-  overflow-wrap: anywhere;
 }
 .clone-section-description {
   padding: 12px 18px;
@@ -478,19 +413,56 @@ a.lk {
   overflow-wrap: anywhere;
 }
 @media (max-width: 600px) {
-  .clone-step-body {
-    padding: 0 12px 12px;
-  }
   .clone-section-description {
     padding: 12px;
   }
 }
-.milestone-progress {
-  margin-top: var(--space-2);
+
+/* Passos do guia da Saga do Clone: sempre abertos, um nível de recolhíveis. */
+.clone-guide-step {
+  display: grid;
+  gap: var(--space-2);
 }
-.milestone-title {
-  font-size: var(--text-lg);
+.clone-step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
 }
-.journey-collapsed-meta {
-  padding: 0.5625rem var(--space-4) var(--space-3);
+.clone-step-title {
+  margin: 0;
+  font-size: var(--text-md);
+  overflow-wrap: anywhere;
+}
+.clone-guide-step p {
+  margin: 0;
+  line-height: var(--line-body);
+  overflow-wrap: anywhere;
+}
+.clone-step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-1) var(--space-4);
+}
+.clone-step-actions > .clone-checklist,
+.clone-step-actions > .clone-originals {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.clone-step-actions > details > summary {
+  justify-content: flex-start;
+  min-height: var(--target-min);
+  padding: 0;
+  color: var(--link);
+  font-size: var(--text-sm);
+}
+.clone-step-actions > details[open] {
+  flex-basis: 100%;
+}
+.clone-guide-step:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -3px;
 }

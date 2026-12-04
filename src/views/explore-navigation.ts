@@ -101,8 +101,9 @@ export function focusEditorialTarget(elementId: string): void {
   const target = document.getElementById(elementId);
   if (!target) return;
   target.scrollIntoView({ block: 'center', behavior: 'auto' });
-  const interactive = target.matches('details')
-    ? target.querySelector<HTMLElement>('summary')
+  // Um alvo focável por si (tabindex) recebe o foco; senão, o primeiro resumo dele.
+  const interactive = target.hasAttribute('tabindex')
+    ? null
     : target.querySelector<HTMLElement>('summary');
   (interactive || target).focus({ preventScroll: true });
 }

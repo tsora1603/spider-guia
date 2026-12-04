@@ -16,7 +16,9 @@ import { Icon } from './Icon';
 import { ListSearch } from './ListSearch';
 import { ScreenState } from './ScreenState';
 import { StatusButton, percent, progressStatusLabel } from './Progress';
-import { ReadingDetail, issueLabel, milestoneStartingAt } from './ReadingDetail';
+import { PhaseAbout } from './PhaseAbout';
+import { ReadingDetail, issueLabel } from './ReadingDetail';
+import { milestoneForItem } from '../data/milestone-model';
 import { reconcileFocusSelection } from './focus-selection';
 import { readingReturnFor } from '../links/return-context';
 import { useDesignPreferences } from '../design/hooks';
@@ -72,7 +74,7 @@ const ChecklistRow = memo(function ChecklistRow({
   const state =
     status === 'Sim' ? 'read' : status === 'Pulei' ? 'skipped' : isNext ? 'next' : 'pending';
   const label = status === 'Não' ? (isNext ? 'Próxima' : '') : progressStatusLabel(status);
-  const pin = milestoneStartingAt(item.historicalNumber);
+  const pin = milestoneForItem(item.id);
   const meta = [
     item.type !== 'Principal' ? item.type : '',
     pin ? 'Marco da jornada' : '',
@@ -714,6 +716,7 @@ export function Checklist() {
                       {section.all.length} lidas
                     </span>
                   </header>
+                  <PhaseAbout phase={section.phase} index={section.index} />
                   {rendered.has(section.index) ? (
                     <ul class="ck-rows">
                       {section.items.map((item) => (

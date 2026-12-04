@@ -88,8 +88,9 @@ export function ExtrasView() {
   return (
     <>
       <p class="section-intro">
-        Leituras fora da numeração histórica, integradas à mesma Checklist. Por padrão aparecem{' '}
-        <b>Essenciais</b> e <b>Contexto</b>; use o filtro para ver outras categorias.
+        Leituras fora da numeração histórica, com a ficha completa de cada uma. A Checklist
+        mostra só as que entram no seu plano; aqui estão todas, inclusive as opcionais. Por padrão
+        aparecem <b>Essenciais</b> e <b>Contexto</b>; use o filtro para ver outras categorias.
       </p>
       <FilterDropdown
         label="Filtrar leituras extras por categoria"
@@ -132,34 +133,31 @@ export function ExtrasView() {
 function CloneStep({ step, targeted }: { step: CloneGuideStep; targeted: boolean }) {
   const ids = cloneStepItemIds(step);
   const counts = useProgressCounts(ids);
+  // Um nível só: o passo fica sempre aberto; HQs e originais são os únicos recolhíveis.
   return (
-    <details
+    <article
       id={`clone-step-${step.id}`}
-      class={`clone-arc clone-guide-step disclosure-item editorial-anchor${targeted ? ' is-targeted' : ''}`}
+      class={`clone-arc clone-guide-step editorial-anchor${targeted ? ' is-targeted' : ''}`}
       data-clone-step={step.id}
-      open={targeted || step.number === 1 ? true : undefined}
+      aria-labelledby={`clone-step-title-${step.id}`}
+      tabIndex={-1}
     >
-      <summary class="disclosure-summary ui-disclosure-summary">
-        <div class="row-head">
-          <b>
-            <span class="clone-step-number">{step.number}.</span> {step.title}
-          </b>
-          <div class="row-meta disclosure-meta">
-            <span class="tag">{step.format}</span>
-          </div>
-        </div>
-        <Icon name="chevD" className="disclosure-chevron" />
-      </summary>
-      <div class="clone-step-body disclosure-content">
-        <p class="clone-reading-order">
-          <b>Leia:</b> {step.read}
+      <div class="clone-step-head">
+        <h4 id={`clone-step-title-${step.id}`} class="clone-step-title">
+          <span class="clone-step-number">{step.number}.</span> {step.title}
+        </h4>
+        <span class="tag">{step.format}</span>
+      </div>
+      <p class="clone-reading-order sm">
+        <b>Leia:</b> {step.read}
+      </p>
+      {step.note ? <p class="sm mu clone-context">{step.note}</p> : null}
+      {step.complement ? (
+        <p class="clone-complement sm">
+          <b>Completar ou conferir no original:</b> {step.complement}
         </p>
-        {step.note ? <p class="sm mu clone-context">{step.note}</p> : null}
-        {step.complement ? (
-          <p class="clone-complement sm">
-            <b>Completar ou conferir no original:</b> {step.complement}
-          </p>
-        ) : null}
+      ) : null}
+      <div class="clone-step-actions">
         <CloneGuideLinksAction
           itemIds={ids}
           arcIds={step.arcIds}
@@ -167,10 +165,11 @@ function CloneStep({ step, targeted }: { step: CloneGuideStep; targeted: boolean
           stepId={step.id}
           label={step.title}
         />
-        <details class="clone-checklist disclosure-nested">
+        <details class="clone-checklist">
           <summary>
-            {step.checklistId ? 'Volume deste passo na Checklist' : 'HQs deste passo na Checklist'}{' '}
-            · {counts.read} lidas · {counts.skipped} puladas
+            {step.checklistId ? 'Volume na Checklist' : 'HQs na Checklist'} · {counts.read}{' '}
+            {counts.read === 1 ? 'lida' : 'lidas'}
+            {counts.skipped ? ` · ${counts.skipped} puladas` : ''}
           </summary>
           <p class="sm mu">
             {step.checklistId
@@ -193,8 +192,8 @@ function CloneStep({ step, targeted }: { step: CloneGuideStep; targeted: boolean
             })}
           </div>
         </details>
-        <details class="clone-originals sm disclosure-nested">
-          <summary>Conteúdo americano de referência</summary>
+        <details class="clone-originals sm">
+          <summary>Originais americanos</summary>
           <ul>
             {step.originals.map((label) => (
               <li key={label}>{label}</li>
@@ -202,7 +201,7 @@ function CloneStep({ step, targeted }: { step: CloneGuideStep; targeted: boolean
           </ul>
         </details>
       </div>
-    </details>
+    </article>
   );
 }
 

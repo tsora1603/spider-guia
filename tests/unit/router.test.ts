@@ -34,7 +34,7 @@ describe('router por hash — nova arquitetura de informação', () => {
       '#ler/checklist': '#checklist',
       '#ler/extras': '#explorar/extras',
       '#ler/clone': '#explorar/clone',
-      '#jornada': '#explorar/jornada',
+      '#jornada': '#checklist',
       '#links': '#explorar/links',
       '#mais': '#configuracoes',
       '#mais/guia': '#configuracoes',
@@ -66,14 +66,23 @@ describe('router por hash — nova arquitetura de informação', () => {
     expect(routeToHash(parseHash('#ler/checklist?f=pendentes&q=clone&origem=email', true))).toBe('#checklist?origem=email&f=pendentes&q=clone');
   });
 
+  it('leva a antiga Jornada para a Checklist, preservando o marco para o roteador resolver', () => {
+    expect(parseHash('#explorar', true).name).toBe('explorar-extras');
+    expect(parseHash('#explorar/jornada', true).name).toBe('checklist');
+    expect(parseHash('#explorar/jornada?marco=3&origem=email', true)).toMatchObject({
+      name: 'checklist',
+      routeQuery: 'marco=3&origem=email'
+    });
+  });
+
   it('normaliza rota desconhecida para Hoje', () => {
     expect(parseHash('#nao-existe', true).name).toBe('hoje');
     expect(routeToHash(parseHash('#nao-existe', true))).toBe('#hoje');
   });
 
   it('leva Links desativado para Explorar em vez de quebrar o destino', () => {
-    expect(parseHash('#links', false).name).toBe('explorar-jornada');
-    expect(routeToHash(parseHash('#links', false))).toBe('#explorar/jornada');
+    expect(parseHash('#links', false).name).toBe('explorar-extras');
+    expect(routeToHash(parseHash('#links', false))).toBe('#explorar/extras');
     expect(parseHash('#links', true).name).toBe('explorar-links');
   });
 });

@@ -39,13 +39,13 @@ const HelpView = lazy(async () => {
 const NAV_ITEMS: Array<{ key: 'Hoje' | 'Checklist' | 'Explorar' | 'Ajuda' | 'Configurações'; icon: IconName; hash: string; mobileLabel?: string }> = [
   { key: 'Hoje', icon: 'home', hash: '#hoje' },
   { key: 'Checklist', icon: 'checklist', hash: '#checklist' },
-  { key: 'Explorar', icon: 'route', hash: '#explorar/jornada' },
+  { key: 'Explorar', icon: 'route', hash: '#explorar/extras' },
   { key: 'Ajuda', icon: 'info', hash: '#ajuda' },
   { key: 'Configurações', icon: 'settings', hash: '#configuracoes', mobileLabel: 'Config.' }
 ];
 const PAGE_HEADERS: Record<string, [string, string]> = {
   Checklist: ['Checklist', `Acompanhe ${checklistReadings.length.toLocaleString('pt-BR')} leituras por série, na ordem do seu plano.`],
-  Explorar: ['Explorar', 'Descubra a Jornada, leituras Extras e a ordem da Saga do Clone.'],
+  Explorar: ['Explorar', 'Leituras Extras, o guia brasileiro da Saga do Clone e a busca em todo o guia.'],
   Ajuda: ['Ajuda', 'Como usar o guia, glossário, fontes e metodologia.'],
   Configurações: ['Configurações', 'Gerencie suas preferências, sincronização e dados locais.']
 };
