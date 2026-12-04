@@ -113,4 +113,16 @@ describe('Checklist e Modo Foco seguem o plano canônico da Home', () => {
     focused = ids[1];
     expect(reconcileFocusSelection(ids, focused, positions, () => true)).toBe(ids[1]);
   });
+
+  it('filtros e listas vazias não perdem a posição do Modo Foco', () => {
+    const sequence = [1, 2, 3, 4, 5];
+    const positions = new Map(sequence.map((id, index) => [id, index]));
+    const unread = () => true;
+    expect(reconcileFocusSelection(sequence, null, positions, unread)).toBe(1);
+    // “Por ler” tirou a HQ ativa (2): o foco segue para a próxima visível.
+    expect(reconcileFocusSelection([3, 4, 5], 2, positions, unread)).toBe(3);
+    // Filtro que termina antes da HQ ativa: fica na última visível.
+    expect(reconcileFocusSelection([1, 2], 5, positions, unread)).toBe(2);
+    expect(reconcileFocusSelection([], 5, positions, unread)).toBeNull();
+  });
 });

@@ -54,7 +54,7 @@ Mortes, ressurreições, identidades reveladas, mudanças de identidade e desfec
 | `npm run ci`                               | Validações completas e build                          |
 | `npm run test:e2e`                         | Fluxos no navegador; requer Chromium                  |
 | `npm run build && npm run test:pages`      | Build na subpasta do Pages                            |
-| `npm run reading-sequence:check`           | Plano, Checklist e Modo Foco                          |
+| `npm run test:unit`                        | Regras de plano, Modo Foco, rotas, sync e reset       |
 
 `build:bundle` é uma etapa interna do CI: pressupõe dados gerados e tipos já validados. Para uso local, prefira `npm run build`.
 

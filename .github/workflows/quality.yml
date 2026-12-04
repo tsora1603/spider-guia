@@ -36,9 +36,6 @@ jobs:
       - name: Quality gate
         run: npm run e:check
 
-      - name: Reset protocol integration
-        run: npm run reset:smoke
-
   e2e:
     name: Playwright critical flows
     needs: quality
