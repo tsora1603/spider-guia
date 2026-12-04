@@ -16,14 +16,40 @@
   gap: var(--space-5);
   border: 0;
 }
+/*
+ * Em duas colunas, herói ↔ progresso e “Em seguida” ↔ meta semanal dividem as
+ * mesmas linhas: os cartões começam e terminam juntos. Os blocos de coluna viram
+ * `display: contents`, então a ordem de leitura continua a mesma do HTML.
+ */
 @container home (min-width: 840px) {
   .home-today .home-workspace {
     grid-template-columns: minmax(0, 1.6fr) minmax(17rem, 1fr);
-    align-items: start;
+    align-items: stretch;
   }
   .home-today .home-workspace-actions,
   .home-today .home-workspace-progress {
-    grid-template-columns: minmax(0, 1fr);
+    display: contents;
+  }
+  .home-today .home-workspace-actions > :first-child {
+    grid-area: 1 / 1;
+  }
+  .home-today .home-workspace-actions > :nth-child(2) {
+    grid-area: 2 / 1;
+  }
+  .home-today .home-workspace-progress > :first-child {
+    grid-area: 1 / 2;
+  }
+  .home-today .home-workspace-progress > :nth-child(2) {
+    grid-area: 2 / 2;
+  }
+  .home-today .home-upnext {
+    display: flex;
+    flex-direction: column;
+  }
+  .home-today .home-upnext-list {
+    flex: 1;
+    grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+    grid-auto-rows: 1fr;
   }
 }
 .home-today .home-plan,
