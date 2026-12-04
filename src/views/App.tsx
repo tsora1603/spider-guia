@@ -6,7 +6,7 @@ import { principalReadings, projectChecklistIds, checklistReadings, loadEditoria
 import { statusOf } from '../state/progress-store';
 import { Icon, type IconName } from '../components/Icon';
 import { percent } from '../components/Progress';
-import { router, supabaseClient, toggleAuth } from '../runtime/controller';
+import { linksEnabled, router, supabaseClient, toggleAuth } from '../runtime/controller';
 import { isSyncBlocked, mayUseCloud, resetPhase } from '../reset/reset-guard';
 import { CloudReconnectDialog } from '../reset/CloudReconnectDialog';
 import { Onboarding } from '../components/Onboarding';
@@ -44,7 +44,12 @@ const NAV_ITEMS: Array<{ key: 'Hoje' | 'Checklist' | 'Explorar' | 'Ajuda' | 'Con
 ];
 const PAGE_HEADERS: Record<string, [string, string]> = {
   Checklist: ['Checklist', `Acompanhe ${checklistReadings.length.toLocaleString('pt-BR')} leituras por série, na ordem do seu plano.`],
-  Explorar: ['Explorar', 'Leituras Extras, o guia brasileiro da Saga do Clone e a busca em todo o guia.'],
+  Explorar: [
+    'Explorar',
+    linksEnabled
+      ? 'Leituras Extras, o guia brasileiro da Saga do Clone, onde ler cada edição e a busca em todo o guia.'
+      : 'Leituras Extras, o guia brasileiro da Saga do Clone e a busca em todo o guia.'
+  ],
   Ajuda: ['Ajuda', 'Respostas rápidas sobre o guia, os termos de HQ e como as leituras são escolhidas.'],
   Configurações: ['Configurações', 'Cada mudança vale na hora. A prévia mostra como fica a sua Hoje.']
 };

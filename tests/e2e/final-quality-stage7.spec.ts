@@ -31,7 +31,8 @@ test('Etapa 7 · filtro com teclado fecha por Escape e devolve o foco', async ({
   await page.keyboard.press('Tab');
   await expect(page.locator('.filter-option')).toHaveCount(0);
   await trigger.click();
-  await page.getByRole('heading', { name: 'Explorar' }).click();
+  // Clique fora do menu, num canto vazio: o menu pode abrir para cima e cobrir o título.
+  await page.mouse.click(page.viewportSize()!.width - 8, 8);
   await expect(page.locator('.filter-option')).toHaveCount(0);
 });
 

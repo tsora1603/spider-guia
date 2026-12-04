@@ -558,3 +558,16 @@ a.lk {
     justify-content: center;
   }
 }
+/* A margem lateral entra na largura: com width 100% a barra passava 36 px da seção. */
+.clone-phase .phase-progress {
+  width: auto;
+}
+/* Três abas com fonte grande: o rótulo quebra a linha em vez de esconder “Links”. */
+.explore-sections button {
+  white-space: normal;
+  line-height: 1.25;
+}
+/* Nomes de arquivo e endereços nas fontes do guia não têm onde quebrar a linha. */
+.clone-guide-sources {
+  overflow-wrap: anywhere;
+}
