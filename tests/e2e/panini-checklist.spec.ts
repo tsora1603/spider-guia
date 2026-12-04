@@ -101,7 +101,7 @@ test('Checklist Panini: backup novo inclui referências e volumes, e backup anti
   await prepare(page, { '410': 'Sim', '1302': 'Sim' });
   await page.goto('/#configuracoes');
   const downloading = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Exportar JSON' }).click();
+  await page.getByRole('button', { name: 'Baixar cópia' }).click();
   const download = await downloading;
   const path = info.outputPath('backup-atual.json');
   await download.saveAs(path);
@@ -119,7 +119,7 @@ test('Checklist Panini: backup novo inclui referências e volumes, e backup anti
     })),
     readingLog: {}
   };
-  await page.getByLabel('Selecionar arquivo JSON para importação').setInputFiles({
+  await page.getByLabel('Selecionar arquivo da cópia').setInputFiles({
     name: 'backup-antigo.json',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(old))

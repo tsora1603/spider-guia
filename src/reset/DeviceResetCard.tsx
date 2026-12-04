@@ -47,10 +47,11 @@ export function DeviceResetCard() {
     finally { setBusy(false); }
   };
 
-  return <section class="card account-reset-card" aria-labelledby="reset-section-title">
-    <div class="lbl">Gerenciamento de dados</div>
-    <h3 id="reset-section-title">Resetar todos os dados</h3>
-    <p class="sm mu">Apague o progresso e as configurações deste aparelho. A exclusão da nuvem só estará disponível após validação da segurança do Supabase.</p>
+  return <section class="account-reset-card" aria-labelledby="reset-section-title">
+    <div class="account-reset-copy">
+      <h3 id="reset-section-title">Começar do zero</h3>
+      <p class="sm mu">Apaga o progresso e as preferências deste aparelho. Você escolhe se a nuvem também é apagada, e pode baixar uma cópia antes.</p>
+    </div>
     {guarded ? <p class="sm reset-blocked" role="status">Sincronização com a nuvem bloqueada neste dispositivo{completed ? ' após o reset' : ' por segurança'}. Nenhum progresso remoto será recuperado automaticamente.</p> : null}
     {interrupted ? <div class="reset-warning" role="alert">
       <b>{interrupted.phase === 'confirmed' ? 'A exclusão remota foi confirmada, mas o reset local está pendente.' : 'Há uma operação remota sem conclusão verificada.'}</b>

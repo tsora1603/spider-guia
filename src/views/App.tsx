@@ -46,8 +46,8 @@ const NAV_ITEMS: Array<{ key: 'Hoje' | 'Checklist' | 'Explorar' | 'Ajuda' | 'Con
 const PAGE_HEADERS: Record<string, [string, string]> = {
   Checklist: ['Checklist', `Acompanhe ${checklistReadings.length.toLocaleString('pt-BR')} leituras por série, na ordem do seu plano.`],
   Explorar: ['Explorar', 'Leituras Extras, o guia brasileiro da Saga do Clone e a busca em todo o guia.'],
-  Ajuda: ['Ajuda', 'Como usar o guia, glossário, fontes e metodologia.'],
-  Configurações: ['Configurações', 'Gerencie suas preferências, sincronização e dados locais.']
+  Ajuda: ['Ajuda', 'Respostas rápidas sobre o guia, os termos de HQ e como as leituras são escolhidas.'],
+  Configurações: ['Configurações', 'Cada mudança vale na hora. A prévia mostra como fica a sua Hoje.']
 };
 
 function SidebarProgress() {

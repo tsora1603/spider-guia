@@ -43,7 +43,7 @@ test('Hoje não baixa descrições ou SDK; as seções carregam conteúdo sem al
   );
   const progress = await page.evaluate(() => localStorage.getItem('aranha-progress-v1'));
   await page.getByRole('button', { name: 'Ajuda', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Glossário', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Termos de HQ' })).toBeVisible();
   expect(scripts.some((url) => /generated-help-details/.test(url))).toBe(true);
   expect(scripts.some((url) => /generated-(extra|clone)-details/.test(url))).toBe(false);
   await page.getByRole('button', { name: 'Explorar', exact: true }).click();
@@ -62,7 +62,7 @@ test('falha de um arquivo editorial oferece recuperação e preserva progresso',
   const progress = await page.evaluate(() => localStorage.getItem('aranha-progress-v1'));
   await page.unroute('**/generated-help-details-*.js');
   await page.getByRole('button', { name: 'Tentar novamente' }).click();
-  await expect(page.getByRole('button', { name: 'Glossário', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Termos de HQ' })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('aranha-progress-v1'))).toBe(progress);
 });
 

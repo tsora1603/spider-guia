@@ -607,12 +607,6 @@ input.s {
   text-decoration: underline;
   cursor: pointer;
 }
-.account-focus-field {
-  display: grid;
-  gap: 6px;
-  margin-top: 12px;
-  font-size: 0.8125rem;
-}
 .screen-state {
   min-height: 150px;
   margin: 14px 0;
@@ -672,7 +666,7 @@ input.s {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
-:is(.links-list, .source-site-list, .glossary-grid, .content-list) .disclosure-item:focus-within {
+:is(.links-list, .source-site-list, .content-list) .disclosure-item:focus-within {
   border-color: var(--border-emphasis);
 }
 .plan-link {

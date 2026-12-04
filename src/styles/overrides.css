@@ -16,7 +16,7 @@
   margin-bottom: 14px;
 }
 .focus-field input,
-.account-focus-field input {
+.settings-focus-field input {
   width: 100%;
   min-height: 44px;
   padding: 10px 12px;
@@ -77,10 +77,10 @@
   cursor: pointer;
   transition: border-color 0.15s;
 }
-:is(.links-list, .source-site-list, .glossary-grid, .content-list) .disclosure-summary {
+:is(.links-list, .source-site-list, .content-list) .disclosure-summary {
   transition: background-color 0.15s;
 }
-:is(.links-list, .source-site-list, .glossary-grid, .content-list) .disclosure-summary:hover {
+:is(.links-list, .source-site-list, .content-list) .disclosure-summary:hover {
   background: var(--surface-hover);
 }
 .ui-list {
@@ -345,16 +345,6 @@ a.lk,
 }
 
 /* help */
-.glossary-card > .disclosure-summary {
-  display: flex;
-  align-items: center;
-  min-height: 56px;
-  padding: 14px 16px;
-  background: var(--surface-summary);
-}
-.glossary-card > .row-body {
-  border-top: 0;
-}
 .help-search-toolbar > .ui-search {
   flex: 1;
   min-width: 0;
@@ -397,7 +387,7 @@ a.lk,
   .journey-phase .fh,
   .spoiler-level-control select,
   .home-extras > summary > .i,
-  :is(.links-list, .source-site-list, .glossary-grid, .content-list) .disclosure-summary {
+  :is(.links-list, .source-site-list, .content-list) .disclosure-summary {
     transition: none;
   }
 }
@@ -495,7 +485,6 @@ main:not([data-tab='Hoje']) > :where(:not(.page-header)) {
 
 /* base */
 #nav button:focus-visible,
-.help-quick-links button:focus-visible,
 .search-result:focus-visible,
 .settings-backup-actions button:focus-visible,
 select:focus-visible,
@@ -526,21 +515,6 @@ textarea:focus-visible {
 }
 
 /* settings */
-.account-choice-group label {
-  display: flex;
-  gap: 8px;
-  min-height: 68px;
-  padding: 11px;
-  border: 1px solid var(--bd);
-  border-radius: 12px;
-  background: var(--surface-inset);
-  cursor: pointer;
-}
-@media (max-width: 600px) {
-  .account-choice-group label {
-    min-height: 58px;
-  }
-}
 .account-password-form input {
   width: 100%;
   margin: 0;
@@ -548,16 +522,8 @@ textarea:focus-visible {
   border-radius: 10px;
   padding: 11px;
 }
-.account-password-panel h3 {
+.account-password-panel h4 {
   margin: 0 0 6px;
-}
-.design-choice-group input,
-.focus-mode-toggle input {
-  width: 1.125rem;
-  height: 1.125rem;
-  min-width: 1.125rem;
-  margin: 0.1875rem 0 0;
-  accent-color: var(--primary);
 }
 
 /* dialogs */
@@ -598,19 +564,6 @@ textarea:focus-visible {
   min-height: 44px;
   flex-wrap: wrap;
   cursor: pointer;
-}
-.settings-block-heading p {
-  margin: 0;
-}
-.settings-onboarding-card p {
-  margin: 0;
-}
-.design-choice-group legend {
-  grid-column: 1/-1;
-  margin-bottom: var(--space-1);
-  color: var(--text-muted);
-  font-weight: 700;
-  font-size: var(--text-xs);
 }
 .home-journey-content p {
   margin: 4px 0 0;

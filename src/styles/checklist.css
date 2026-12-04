@@ -431,9 +431,6 @@
     display: block;
   }
 }
-.focus-mode-toggle {
-  margin-top: var(--space-4);
-}
 .focus-reader-head {
   display: flex;
   align-items: center;

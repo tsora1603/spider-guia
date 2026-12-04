@@ -394,13 +394,10 @@ test.describe('SPIDER·GUIA — fluxos críticos', () => {
 
     await nav.getByRole('button', { name: 'Ajuda', exact: true }).click();
     await expect(page).toHaveURL(/#ajuda$/);
-    await expect(page.getByText('Um lugar para cada intenção')).toBeVisible();
-    await page
-      .getByRole('navigation', { name: 'Seções de Ajuda' })
-      .getByRole('button', { name: 'Fontes' })
-      .click();
+    await expect(page.getByRole('heading', { name: 'O que você quer saber?' })).toBeVisible();
+    await page.getByRole('link', { name: /^Fontes · / }).click();
     await expect(page).toHaveURL(/#ajuda\/fontes$/);
-    await expect(page.getByText('Fontes documentais')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Fontes', exact: true })).toBeVisible();
 
     await nav.getByRole('button', { name: 'Explorar', exact: true }).click();
     await expect(page).toHaveURL(/#explorar\/extras$/);
@@ -410,8 +407,8 @@ test.describe('SPIDER·GUIA — fluxos críticos', () => {
 
     await nav.getByRole('button', { name: 'Configurações', exact: true }).click();
     await expect(page).toHaveURL(/#configuracoes$/);
-    await expect(page.getByText('Leve seu progresso com você')).toBeVisible();
-    await expect(page.getByText('Preferências de leitura')).toBeVisible();
+    await expect(page.getByText('Cópia do progresso')).toBeVisible();
+    await expect(page.getByText('O que entra na leitura')).toBeVisible();
   });
 
   test('rotas legadas de Ajuda e Configurações preservam o destino e histórico', async ({
@@ -420,14 +417,14 @@ test.describe('SPIDER·GUIA — fluxos críticos', () => {
     await initializeStorage(page);
     await page.goto('/#conta/fontes?origem=antigo');
     await expect(page).toHaveURL(/#ajuda\/fontes\?origem=antigo$/);
-    await expect(page.getByText('Fontes documentais')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Fontes', exact: true })).toBeVisible();
     await page
       .getByRole('navigation', { name: 'Navegação principal' })
       .getByRole('button', { name: 'Configurações' })
       .click();
     await expect(page).toHaveURL(/#configuracoes$/);
-    await expect(page.getByText('Leve seu progresso com você')).toBeVisible();
-    await expect(page.getByText('Fontes documentais')).toHaveCount(0);
+    await expect(page.getByText('Cópia do progresso')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Fontes', exact: true })).toHaveCount(0);
     await page.goBack();
     await expect(page).toHaveURL(/#ajuda\/fontes\?origem=antigo$/);
   });
@@ -536,7 +533,7 @@ test.describe('SPIDER·GUIA — fluxos críticos', () => {
       .click();
     await expect(page.locator('.screen-state.loading')).toContainText('Carregando Configurações');
     releaseAccountChunk();
-    await expect(page.getByText('Preferências de leitura')).toBeVisible();
+    await expect(page.getByText('O que entra na leitura')).toBeVisible();
   });
 
   test('falha de chunk cai no estado de erro do destino sem apagar progresso', async ({ page }) => {
@@ -559,10 +556,10 @@ test.describe('SPIDER·GUIA — fluxos críticos', () => {
     await initializeStorage(page);
     await page.goto('/#conta/ajuda');
 
-    const design = page.locator('.design-preferences-card');
+    const design = page.locator('.settings-appearance');
     await expect(design).toBeVisible();
-    await design.getByRole('radio', { name: /Claro/ }).check();
-    await design.getByRole('radio', { name: /Grande/ }).check();
+    await design.getByRole('radio', { name: 'Claro' }).check();
+    await design.getByRole('radio', { name: 'Grande' }).check();
     await design.getByRole('checkbox', { name: /Modo foco/ }).check();
 
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');

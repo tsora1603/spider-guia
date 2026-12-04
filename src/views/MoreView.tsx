@@ -1,44 +1,21 @@
-import { checklistReadings } from '../data/model';
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { appState } from '../state/app-state';
 import { exportProgress, handleProgressImport, homeSyncCopy, supabaseClient, toggleAuth } from '../runtime/controller';
 import { useUiRevision } from '../ui/hooks';
-import { SpoilerLevelControl } from '../components/SpoilerText';
+import { useSpoilerLevel } from '../components/SpoilerText';
+import { showToast } from '../components/feedback';
 import { useReadingPreferences } from '../preferences/hooks';
-import { readingPreferences, type ReadingDepth } from '../preferences/reading-preferences';
-import { DesignPreferencesCard } from '../design/DesignPreferencesCard';
+import { readingDepthName, readingPreferences, type ReadingDepth } from '../preferences/reading-preferences';
+import { buildReadingPlan } from '../preferences/reading-plan';
+import { useDesignPreferences } from '../design/hooks';
+import { designPreferences, type FontScale, type ThemePreference } from '../design/preferences';
+import { spoilerPreferences } from '../spoilers/preferences';
+import type { SpoilerVisibility } from '../spoilers/model';
 import { DeviceResetCard } from '../reset/DeviceResetCard';
 import { isSyncBlocked, resetPhase, cloudDecision, mayUseCloud } from '../reset/reset-guard';
 import { changeAuthenticatedPassword, passwordAuthError } from '../auth/password-auth';
-
-function ReadingPreferencesCard() {
-  const preferences = useReadingPreferences();
-  const [depth, setDepth] = useState<ReadingDepth>(preferences.depth);
-  const [focusQuery, setFocusQuery] = useState(preferences.focusQuery);
-
-  useEffect(() => {
-    setDepth(preferences.depth);
-    setFocusQuery(preferences.focusQuery);
-  }, [preferences.depth, preferences.focusQuery]);
-
-  const dirty = depth !== preferences.depth || focusQuery.trim() !== preferences.focusQuery;
-  const validPlan = depth !== 'focus' || focusQuery.trim().length >= 2;
-  const savePlan = () => readingPreferences.set({ depth, focusQuery: focusQuery.trim() });
-  return <section class="card account-preferences-card">
-    <div class="lbl">Preferências de leitura</div>
-    <h3>Escolha a profundidade</h3>
-    <fieldset class="account-choice-group">
-      <legend>Profundidade</legend>
-      <label><input type="radio" name="account-reading-depth" checked={depth === 'complete'} onChange={() => setDepth('complete')} /> <span><b>Completo</b><small>Todas as {checklistReadings.length.toLocaleString('pt-BR')} leituras da sequência atual.</small></span></label>
-      <label><input type="radio" name="account-reading-depth" checked={depth === 'essential'} onChange={() => setDepth('essential')} /> <span><b>Essenciais</b><small>Só o núcleo classificado como essencial.</small></span></label>
-      <label><input type="radio" name="account-reading-depth" checked={depth === 'focus'} onChange={() => setDepth('focus')} /> <span><b>Arco ou filme</b><small>Plano enxuto para um foco específico.</small></span></label>
-    </fieldset>
-    {depth === 'focus' ? <label class="account-focus-field" for="account-focus"><span>Foco do plano</span><input id="account-focus" type="search" value={focusQuery} onInput={event => setFocusQuery(event.currentTarget.value)} placeholder="Ex.: Venom, Kraven, Saga do Clone" /><small class="mu">A busca usa apenas os termos presentes no catálogo, fases, marcos e Extras.</small></label> : null}
-    <button class="btn g account-save-preferences" type="button" disabled={!dirty || !validPlan} onClick={savePlan}>{dirty ? 'Salvar plano' : 'Plano salvo'}</button>
-    {dirty ? <p class="sm mu settings-field-hint" role="status">As mudanças no plano só serão aplicadas após salvar.</p> : null}
-  </section>;
-}
+import { SettingsPreview } from './SettingsPreview';
 
 /** Status is descriptive only: reconnect permissions continue to be checked by the reset guard. */
 function ChangePasswordForm({ userId, email }: { userId: string; email: string }) {
@@ -66,7 +43,7 @@ function ChangePasswordForm({ userId, email }: { userId: string; email: string }
     finally { setPending(false); }
   };
   return <div class="account-password-panel">
-    <h3>Alterar minha senha</h3>
+    <h4>Alterar minha senha</h4>
     <p class="sm mu">Você pode trocar sua senha sem e-mail de recuperação. Informe a senha atual para confirmar sua identidade.</p>
     <form class="account-password-form" onSubmit={save} aria-busy={pending}>
       <label for="account-current-password">Senha atual
@@ -95,55 +72,153 @@ function AccountSyncCard() {
     blocked: 'Sincronização bloqueada', local: 'Somente neste aparelho', offline: 'Sem conexão',
     error: 'Aguardando nova tentativa', syncing: 'Sincronizando', saved: 'Sincronização ativa'
   };
-  return <section class="card account-sync-card">
-    <div class="settings-sync-heading"><h3>Seu progresso entre aparelhos</h3><span class="settings-sync-indicator" data-state={status} role="status">{statusLabel[status]}</span></div>
+  return <div class="account-sync-card">
+    <div class="settings-sync-heading"><h4>Seu progresso entre aparelhos</h4><span class="settings-sync-indicator" data-state={status} role="status">{statusLabel[status]}</span></div>
     <p class="sm mu">{configured || isSyncBlocked() ? homeSyncCopy() : 'A sincronização via Supabase não está configurada neste deploy. Seu progresso continua salvo neste aparelho.'}</p>
     {resetPhase() !== 'preparing' && configured ? <button class="btn g" type="button" onClick={toggleAuth}>{appState.currentUser ? 'Sair da conta' : 'Entrar para sincronizar'}</button> : null}
     {resetPhase() === 'completed' && isSyncBlocked() && appState.currentUser && cloudDecision() !== 'restored' ? <button class="btn g settings-recovery-action" type="button" onClick={() => dispatchEvent(new Event('spider:cloud-review'))}>Decidir sobre o progresso na nuvem</button> : null}
     {appState.currentUser?.email ? <p class="sm mu account-email">Conectado como {appState.currentUser.email}</p> : null}
     {appState.currentUser?.id && appState.currentUser?.email && configured ? <ChangePasswordForm key={appState.currentUser.id} userId={appState.currentUser.id} email={appState.currentUser.email} /> : null}
-  </section>;
+  </div>;
 }
 
-function BackupCard() {
-  const fileRef = useRef<HTMLInputElement>(null);
-  return <section class="card account-backup-card">
-    <h3>Leve seu progresso com você</h3>
-    <p class="sm mu">Exporte um JSON versionado ou importe um backup em outro navegador. A importação mantém as validações e confirmações de segurança existentes.</p>
-    <p class="sm mu">O backup contém progresso e histórico de leitura; aparência e metas não são incluídas.</p>
-    <div class="dialog-actions settings-backup-actions">
-      <button class="btn g" type="button" onClick={exportProgress}>Exportar JSON</button>
-      <button class="btn g" type="button" onClick={() => fileRef.current?.click()}>Importar JSON</button>
-    </div>
-    <input ref={fileRef} class="sr-only" type="file" accept="application/json,.json" aria-label="Selecionar arquivo JSON para importação" onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; void handleProgressImport(file); }} />
-  </section>;
-}
 
-function SettingsBlock({ id, title, description, className = '', children }: {
-  id: string; title: string; description: string; className?: string; children: ComponentChildren;
-}) {
-  return <section class={`settings-block ${className}`} aria-labelledby={id}>
-    <div class="settings-block-heading"><h2 id={id}>{title}</h2><p class="sm mu">{description}</p></div>
+function SettingsSection({ id, title, hint, className = '', children }: { id: string; title: string; hint?: string; className?: string; children: ComponentChildren }) {
+  return <section class={`settings-section ${className}`.trim()} aria-labelledby={id}>
+    <div class="settings-section-head"><h3 id={id}>{title}</h3>{hint ? <p>{hint}</p> : null}</div>
     {children}
   </section>;
 }
 
-/** Each settings responsibility has one home; progress entry belongs on Hoje. */
+/** Grupo de rádios nativos com aparência de controle segmentado. */
+function Segmented<T extends string>({ name, legend, value, options, onChange }: {
+  name: string; legend: string; value: T; options: ReadonlyArray<[T, string, string?]>; onChange(value: T): void;
+}) {
+  return <fieldset class="settings-segmented">
+    <legend>{legend}</legend>
+    <div class="settings-segmented-track">
+      {options.map(([option, label, srLabel]) => <label key={option} class={option === value ? 'on' : undefined}>
+        <input type="radio" name={name} checked={option === value} onChange={() => onChange(option)} />
+        <span aria-hidden={srLabel ? 'true' : undefined}>{label}</span>
+        {srLabel ? <span class="sr-only">{srLabel}</span> : null}
+      </label>)}
+    </div>
+  </fieldset>;
+}
+
+const PLAN_OPTIONS: Array<[ReadingDepth, string, string]> = [
+  ['complete', 'Completo', 'Linha histórica, Annuals, tie-ins e minisséries.'],
+  ['essential', 'Essenciais', 'Só o que faz falta para entender a história.'],
+  ['focus', 'Um arco ou filme', 'Um personagem, arco ou filme, sem as opcionais.']
+];
+
+/** O plano vale na hora; trocar de profundidade mostra um aviso com Desfazer. */
+function PlanChoice() {
+  const preferences = useReadingPreferences();
+  const [choosingFocus, setChoosingFocus] = useState(preferences.depth === 'focus');
+  const [focusQuery, setFocusQuery] = useState(preferences.focusQuery);
+  const timer = useRef<number | undefined>(undefined);
+  const counts = useMemo(() => ({
+    complete: buildReadingPlan({ depth: 'complete', focusQuery: '' }).length,
+    essential: buildReadingPlan({ depth: 'essential', focusQuery: '' }).length
+  }), []);
+  const focusCount = useMemo(() => preferences.depth === 'focus' ? buildReadingPlan(preferences).length : null, [preferences.depth, preferences.focusQuery]);
+
+  useEffect(() => {
+    setChoosingFocus(preferences.depth === 'focus');
+    setFocusQuery(preferences.focusQuery);
+  }, [preferences.depth, preferences.focusQuery]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const apply = (next: { depth: ReadingDepth; focusQuery?: string }) => {
+    const previous = { depth: preferences.depth, focusQuery: preferences.focusQuery };
+    const saved = readingPreferences.set(next);
+    if (saved.depth === previous.depth && saved.focusQuery === previous.focusQuery) return;
+    showToast(`Plano: ${readingDepthName(saved)}. Seu progresso continua salvo.`, {
+      duration: 6000,
+      undo: () => { readingPreferences.set(previous); }
+    });
+  };
+  const pick = (depth: ReadingDepth) => {
+    if (depth !== 'focus') { setChoosingFocus(false); apply({ depth }); return; }
+    setChoosingFocus(true);
+    if (focusQuery.trim().length >= 2) apply({ depth, focusQuery: focusQuery.trim() });
+  };
+  const typeFocus = (value: string) => {
+    setFocusQuery(value);
+    clearTimeout(timer.current);
+    if (value.trim().length < 2) return;
+    timer.current = window.setTimeout(() => apply({ depth: 'focus', focusQuery: value.trim() }), 600);
+  };
+  const selected: ReadingDepth = choosingFocus ? 'focus' : preferences.depth;
+  const countFor = (depth: ReadingDepth) => depth === 'focus' ? (focusCount === null ? '' : focusCount.toLocaleString('pt-BR')) : counts[depth].toLocaleString('pt-BR');
+
+  return <fieldset class="settings-plan">
+    <legend class="sr-only">Plano de leitura</legend>
+    {PLAN_OPTIONS.map(([depth, label, description]) => <label key={depth} class={`settings-plan-option${selected === depth ? ' on' : ''}`}>
+      <input type="radio" name="settings-reading-depth" checked={selected === depth} onChange={() => pick(depth)} />
+      <span class="settings-plan-copy"><b>{label}</b><small>{description}</small></span>
+      <span class="settings-plan-count">{countFor(depth) ? <>{countFor(depth)}<small> leituras</small></> : null}</span>
+    </label>)}
+    {choosingFocus ? <label class="settings-focus-field" for="settings-focus">
+      <span>Qual arco, personagem ou filme?</span>
+      <input id="settings-focus" type="search" value={focusQuery} onInput={event => typeFocus(event.currentTarget.value)} placeholder="Ex.: Venom, Kraven, Saga do Clone" />
+      <small>{focusQuery.trim().length < 2 ? 'Digite pelo menos 2 letras; o plano muda assim que você parar de digitar.' : 'A busca usa os termos do catálogo, das fases, dos marcos e dos Extras.'}</small>
+    </label> : null}
+  </fieldset>;
+}
+
+const SPOILER_OPTIONS: Array<[SpoilerVisibility, string]> = [['nenhum', 'Nenhum'], ['leve', 'Leve'], ['tudo', 'Tudo']];
+const SPOILER_HINTS: Record<SpoilerVisibility, string> = {
+  nenhum: 'Esconde textos que revelam a história; toque em um deles para ver.',
+  leve: 'Mostra detalhes leves e esconde mortes, identidades e reviravoltas.',
+  tudo: 'Mostra todos os textos editoriais.'
+};
+const THEME_OPTIONS: Array<[ThemePreference, string]> = [['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']];
+const SCALE_OPTIONS: Array<[FontScale, string, string]> = [['compact', 'A', 'Compacta'], ['default', 'A', 'Padrão'], ['large', 'A', 'Grande']];
+
+function BackupActions() {
+  const fileRef = useRef<HTMLInputElement>(null);
+  return <div class="settings-backup">
+    <h4>Cópia do progresso</h4>
+    <p class="sm mu">Um arquivo com o que você leu e pulou, para guardar ou levar a outro navegador. Aparência e metas não entram na cópia.</p>
+    <div class="settings-backup-actions">
+      <button class="btn g" type="button" onClick={exportProgress}>Baixar cópia</button>
+      <button class="btn g" type="button" onClick={() => fileRef.current?.click()}>Restaurar cópia</button>
+    </div>
+    <input ref={fileRef} class="sr-only" type="file" accept="application/json,.json" aria-label="Selecionar arquivo da cópia" onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; void handleProgressImport(file); }} />
+  </div>;
+}
+
+/** Controles à esquerda, prévia da Hoje à direita (no celular, a prévia fica fixa no topo). */
 export function MoreView() {
+  const design = useDesignPreferences();
+  const spoilerLevel = useSpoilerLevel();
   return <div class="settings-layout">
-    <SettingsBlock id="settings-plan" title="Plano de leitura" description="Defina quais edições entram na sua jornada." className="settings-wide"><ReadingPreferencesCard /></SettingsBlock>
-    <SettingsBlock id="settings-spoilers" title="Spoilers" description="Escolha quanto do conteúdo editorial deseja revelar.">
-      <section class="card settings-spoiler-card"><SpoilerLevelControl id="account-spoiler-level" /></section>
-    </SettingsBlock>
-    <SettingsBlock id="settings-appearance" title="Aparência" description="Ajuste tema, tipografia e leitura." className="settings-wide"><DesignPreferencesCard /></SettingsBlock>
-    <SettingsBlock id="settings-onboarding" title="Configuração guiada" description="Revise suas escolhas iniciais sem precisar apagar o progresso." className="settings-onboarding-block">
-      <section class="card settings-onboarding-card">
-        <div><h3>Rever meu plano</h3><p class="sm mu">Reabra o assistente de configuração. Suas leituras já registradas serão preservadas.</p></div>
-        <button class="btn settings-onboarding-action" type="button" onClick={() => readingPreferences.set({ onboardingComplete: false })}>Refazer configuração guiada</button>
-      </section>
-    </SettingsBlock>
-    <SettingsBlock id="settings-account" title="Conta e sincronização" description="Consulte o estado da nuvem e gerencie sua sessão."><AccountSyncCard /></SettingsBlock>
-    <SettingsBlock id="settings-backup" title="Backup" description="Guarde uma cópia antes de trocar de aparelho ou resetar."><BackupCard /></SettingsBlock>
-    <SettingsBlock id="settings-data" title="Gerenciamento de dados" description="Ações destrutivas ficam separadas das preferências." className="settings-wide settings-danger-block"><DeviceResetCard /></SettingsBlock>
+    <div class="settings-controls">
+      <SettingsSection id="settings-plan" title="O que entra na leitura" hint="Vale na hora. O que você já marcou continua marcado."><PlanChoice /></SettingsSection>
+      <SettingsSection id="settings-spoilers" title="Spoilers nas descrições" hint={SPOILER_HINTS[spoilerLevel]}>
+        <Segmented name="settings-spoiler-level" legend="Nível de spoilers" value={spoilerLevel} options={SPOILER_OPTIONS} onChange={level => spoilerPreferences.set(level)} />
+      </SettingsSection>
+      <SettingsSection id="settings-appearance" title="Aparência" className="settings-appearance">
+        <Segmented name="settings-theme" legend="Tema" value={design.theme} options={THEME_OPTIONS} onChange={theme => designPreferences.set({ theme })} />
+        <Segmented name="settings-font-scale" legend="Tamanho do texto" value={design.fontScale} options={SCALE_OPTIONS} onChange={fontScale => designPreferences.set({ fontScale })} />
+        <label class="settings-switch">
+          <span><b>Modo foco</b><small>A Checklist mostra uma edição por vez, com anterior e próxima.</small></span>
+          <input type="checkbox" checked={design.focusMode} onChange={event => designPreferences.set({ focusMode: event.currentTarget.checked })} />
+        </label>
+      </SettingsSection>
+      <SettingsSection id="settings-data" title="Seus dados" className="settings-data">
+        <AccountSyncCard />
+        <BackupActions />
+        <div class="settings-onboarding">
+          <h4>Configuração guiada</h4>
+          <p class="sm mu">Reabre as perguntas do início. Suas leituras registradas ficam como estão.</p>
+          <button class="btn g" type="button" onClick={() => readingPreferences.set({ onboardingComplete: false })}>Refazer configuração guiada</button>
+        </div>
+      </SettingsSection>
+      <DeviceResetCard />
+    </div>
+    <SettingsPreview />
   </div>;
 }

@@ -57,30 +57,58 @@ test('Etapa 6 · permalink de fonte abre grupo e foco no item', async ({ page })
 test('Etapa 6 · links individuais de glossário e metodologia e buscas', async ({ page }) => {
   await seed(page);
   await page.goto('/#ajuda');
-  const quick = page.getByRole('navigation', { name: 'Acesso rápido à Ajuda' });
-  await quick.getByRole('button', { name: /Glossário/ }).click();
+  await page.getByRole('link', { name: /^Ver os \d+ termos$/ }).click();
   await expect(page).toHaveURL(/#ajuda\/glossario$/);
+  await expect(page.getByRole('heading', { name: 'Termos de HQ' })).toBeVisible();
   const search = page.getByRole('searchbox', { name: 'Buscar termo' });
   await search.fill('zzz-termo-inexistente');
   await expect(page.getByText('Nenhum termo encontrado')).toBeVisible();
   await page.getByRole('button', { name: 'Limpar busca' }).click();
-  await expect(page.locator('.glossary-card').first()).toBeVisible();
+  // O glossário mostra as definições sem exigir um clique por termo.
+  await expect(page.locator('.help-term dd').first()).toBeVisible();
   await page.goto('/#ajuda/glossario?termo=0');
-  await expect(page.locator('#glossario-0')).toHaveAttribute('open', '');
+  await expect(page.locator('#glossario-0')).toHaveClass(/is-targeted/);
+  await expect(page.locator('#glossario-0')).toBeFocused();
   await page.goto('/#ajuda/metodologia?bloco=0');
   await expect(page.locator('#metodologia-0')).toHaveClass(/is-targeted/);
+  await expect(page.getByRole('heading', { name: 'Novidades' })).toBeVisible();
+  await page.getByRole('navigation', { name: 'Seções de Ajuda' }).getByRole('link', { name: 'Ajuda' }).click();
+  await expect(page).toHaveURL(/#ajuda$/);
+});
+
+test('Etapa 6 · busca da Ajuda mistura uso, termos e método e fica na URL', async ({ page }) => {
+  await seed(page);
+  await page.goto('/#ajuda');
+  const search = page.getByRole('searchbox', { name: 'Buscar na Ajuda' });
+  await page.getByRole('button', { name: 'LGY', exact: true }).click();
+  await expect(search).toHaveValue('LGY');
+  const results = page.locator('.help-result');
+  await expect(results.filter({ hasText: 'Termo' }).first()).toContainText('LGY');
+  await expect(page).toHaveURL(/#ajuda\?q=LGY$/);
+  await page.reload();
+  await expect(search).toHaveValue('LGY');
+  await search.fill('aparelho');
+  await expect(results.filter({ hasText: 'Uso' }).first()).toContainText('outro aparelho');
+  await search.fill('zzz-nada');
+  await expect(page.getByText(/Nada na Ajuda com/)).toBeVisible();
+  await page.getByRole('button', { name: 'Limpar busca' }).click();
+  await expect(search).toHaveValue('');
+  await expect(page).toHaveURL(/#ajuda$/);
+  await expect(page.getByRole('heading', { name: 'Usar o guia' })).toBeVisible();
+  await page.getByText('Onde leio uma edição?').click();
+  await expect(page.getByText(/Onde ler esta edição/)).toBeVisible();
 });
 
 test('Etapa 6 · onboarding visível e preserva progresso, sem duplicar Já li até', async ({ page }) => {
   await seed(page);
   await page.goto('/#configuracoes');
-  for (const title of ['Plano de leitura', 'Spoilers', 'Aparência', 'Configuração guiada', 'Conta e sincronização', 'Backup', 'Gerenciamento de dados']) {
+  for (const title of ['O que entra na leitura', 'Spoilers nas descrições', 'Aparência', 'Seus dados', 'Configuração guiada', 'Cópia do progresso', 'Começar do zero']) {
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
   }
   await expect(page.locator('#account-read-through')).toHaveCount(0);
   await expect(page.locator('#reset-section-title')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Exportar JSON' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Importar JSON' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Baixar cópia' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Restaurar cópia' })).toBeVisible();
   await page.getByRole('button', { name: 'Refazer configuração guiada' }).click();
   await expect(page.locator('.onboarding-dialog')).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('aranha-progress-v1') || '{}'))).toMatchObject({ 2: 'Sim', 3: 'Pulei' });
@@ -96,5 +124,31 @@ test('Etapa 6 · reset mantém o padrão local e bloqueia nuvem não verificada'
   await expect(dialog.getByRole('radio', { name: 'Resetar dispositivo e nuvem' })).toBeDisabled();
   await expect(dialog.getByRole('button', { name: 'Exportar backup JSON' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Cancelar' }).click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('aranha-progress-v1') || '{}'))).toMatchObject({ 2: 'Sim', 3: 'Pulei' });
+});
+
+test('Etapa 6 · plano vale na hora, pode ser desfeito e a prévia acompanha', async ({ page }) => {
+  await seed(page);
+  await page.goto('/#configuracoes');
+  const preview = page.locator('.settings-preview');
+  await expect(preview).toContainText('Essenciais');
+  await expect(page.getByRole('button', { name: /Salvar plano/ })).toHaveCount(0);
+  await page.getByRole('radio', { name: /Completo/ }).check();
+  await expect(preview).toContainText('Completo');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('aranha-reading-preferences-v1') || '{}').depth)).toBe('complete');
+  await page.locator('#toasts').getByRole('button', { name: 'Desfazer' }).click();
+  await expect(page.getByRole('radio', { name: /Essenciais/ })).toBeChecked();
+  await expect(preview).toContainText('Essenciais');
+
+  await page.getByRole('radio', { name: /Um arco ou filme/ }).check();
+  await page.getByLabel('Qual arco, personagem ou filme?').fill('Venom');
+  await expect(preview).toContainText('Foco: Venom');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('aranha-reading-preferences-v1') || '{}'))).toMatchObject({ depth: 'focus', focusQuery: 'Venom' });
+
+  await page.getByRole('group', { name: 'Nível de spoilers' }).getByRole('radio', { name: 'Tudo' }).check();
+  await expect(preview).toContainText('todos os spoilers');
+  await expect(page.locator('.side select')).toHaveValue('tudo');
+  await page.getByRole('checkbox', { name: /Modo foco/ }).check();
+  await expect(preview.locator('.settings-preview-focus')).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('aranha-progress-v1') || '{}'))).toMatchObject({ 2: 'Sim', 3: 'Pulei' });
 });

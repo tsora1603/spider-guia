@@ -69,14 +69,15 @@ Volumes têm marcações próprias; HQs antigas não os concluem automaticamente
 
 ## Endereços importantes
 
-| Rota                                                                | Destino                                          |
-| ------------------------------------------------------------------- | ------------------------------------------------ |
-| `#hoje`                                                             | Próxima leitura, “Em seguida”, progresso e grade |
-| `#checklist`, `#checklist/hq/:id`                                   | Lista ou leitura específica                      |
-| `#explorar/extras`, `#explorar/clone`                               | Abas de Explorar                                 |
-| `#explorar/links`                                                   | Destino de “Onde ler” e da busca; não é aba      |
-| `#ajuda`, `#ajuda/glossario`, `#ajuda/fontes`, `#ajuda/metodologia` | Ajuda                                            |
-| `#configuracoes`                                                    | Plano, aparência, conta e dados                  |
+| Rota                                                      | Destino                                          |
+| --------------------------------------------------------- | ------------------------------------------------ |
+| `#hoje`                                                   | Próxima leitura, “Em seguida”, progresso e grade |
+| `#checklist`, `#checklist/hq/:id`                         | Lista ou leitura específica                      |
+| `#explorar/extras`, `#explorar/clone`                     | Abas de Explorar                                 |
+| `#explorar/links`                                         | Destino de “Onde ler” e da busca; não é aba      |
+| `#ajuda`, `#ajuda?q=`                                     | Ajuda: busca única e as três categorias          |
+| `#ajuda/glossario`, `#ajuda/fontes`, `#ajuda/metodologia` | Uma categoria da Ajuda por vez                   |
+| `#configuracoes`                                          | Ajustes que valem na hora, com prévia da Hoje    |
 
 Preserve aliases antigos como `#inicio`, `#ler/*` e `#conta/*`. A antiga Jornada (`#jornada`, `#explorar/jornada`) abre a Checklist; com `?marco=`, o roteador troca o endereço pela edição em que o marco começa (`src/data/milestone-model.ts`). Testes de lógica ficam em `tests/unit/`, de interface em `tests/e2e/` e de hospedagem em `tests/hosting/`.
 
@@ -87,6 +88,7 @@ Preserve aliases antigos como `#inicio`, `#ler/*` e `#conta/*`. A antiga Jornada
 - `setup.sql` continua como etapa inicial do banco; aplique depois a migração de `supabase/migrations/`. O cliente exige as RPCs do protocolo protegido, sem fallback para escrita direta. Consulte [Supabase](SUPABASE-E-SEGURANCA.md).
 - `data.js`, `generated-data.json`, `public/validator.js` e os baselines editoriais continuam servindo à validação/compatibilidade. O catálogo completo não é importado pelo bundle inicial; o validador global ainda é carregado pelo HTML e usado com `?debug=1`.
 - `data/src/pular.json` também segue no contrato gerado/validador, embora não tenha tela própria.
+- A Ajuda reúne perguntas de uso (`views/help-content.ts`), glossário, metodologia e fontes numa busca só; os permalinks `?termo=`, `?fonte=` e `?bloco=` continuam valendo. As Configurações aplicam cada mudança na hora (o plano mostra um aviso com Desfazer) e `views/SettingsPreview.tsx` mostra a próxima leitura real do plano escolhido.
 - O controlador mantém a fachada de exports; `FilterDropdown` controla os filtros dos Extras em Preact; a Checklist usa botões segmentados e agrupa as leituras pelas fases da Jornada (`assignJourneyPhases`), com “Sobre esta fase” (criadores, destaques e marcos, que ficavam na antiga aba Jornada) e renderização preguiçosa por fase.
 
 A cobertura #1–#1000 continua sendo um contrato editorial validado no build. Os limites da interface e das ações derivam do índice em `src/data/historical-range.mjs`. Volumes declaram `publication: { series, issue }` junto a `checklistId` em `clone.json`; a Checklist usa esses campos, preservando os IDs. Links vêm de `links.json`.

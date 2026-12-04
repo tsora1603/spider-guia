@@ -54,7 +54,7 @@ test('Pages: assets, chunks, rotas por hash e progresso funcionam na subpasta', 
   await expect(page.getByRole('searchbox', { name: 'Buscar links' })).toBeVisible();
   await expect(page.locator('.links-list article').first()).toBeVisible();
   await page.goto('./#configuracoes');
-  await expect(page.getByRole('button', { name: 'Exportar JSON' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Baixar cópia' })).toBeVisible();
   await page.goto('./#hoje');
   await expect(page.getByRole('heading', { name: 'Marque o que já leu' })).toBeVisible();
 
