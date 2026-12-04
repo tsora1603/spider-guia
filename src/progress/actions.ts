@@ -8,7 +8,7 @@ import { readThroughSelection } from './read-through';
 import { readingPreferences } from '../preferences/reading-preferences';
 import { showToast } from '../components/feedback';
 import { sync } from '../runtime/sync-service';
-import { $, confirmAction } from '../ui/dialogs';
+import { confirmAction, skipDialogUi } from '../ui/dialogs';
 export async function setStatus(
   id: number,
   requested: ProgressStatus,
@@ -86,11 +86,7 @@ export function requestStatus(id: number, status: ProgressStatus, origin?: HTMLE
     appState.skipPending = id;
     appState.skipOrigin = origin || null;
     appState.skipCommitted = false;
-    const location = $('#skiploc');
-    if (location) location.textContent = skipLocation(id);
-    const dialog = $('#skipdlg') as HTMLDialogElement | null;
-    dialog?.showModal();
-    ($('#skipback') as HTMLButtonElement | null)?.focus();
+    skipDialogUi.open({ location: skipLocation(id) });
     return;
   }
   void setStatus(id, status);
